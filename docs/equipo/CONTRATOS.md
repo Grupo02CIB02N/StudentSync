@@ -120,5 +120,6 @@ Modelo: `new Tarea(idUsuario, titulo, fechaLimite)` (`fechaLimite` puede ser `nu
 | `Sesion.getUsuario()` | usuario logueado (lanza excepción si no hay sesión) | I4 |
 | `PrincipalController` | menú y método `mostrar("Vista.fxml")` para cargar una vista en el centro. Agregar una opción de menú → pedirlo a I4 | I4 |
 | `MainApp.RUTA_VISTAS` | carpeta de los FXML | I4 |
-| `estilos.css` (S2) | hoja de estilos común; las demás vistas la usan sin redefinir colores | I4 |
+| `estilos.css` ✅ | hoja de estilos común, aplicada por `MainApp` a toda escena; clases: `titulo`, `subtitulo`, `tarjeta`, `boton-primario`, `mensaje-error`, `monto-positivo`, `monto-negativo`, `texto-suave` | I4 |
+| `MainApp.abrirDialogo(ventana, vista, titulo, preparar)` ✅ | abre un FXML como ventana modal y devuelve su controlador | I4 |
 | `Resumen.fxml` / `ResumenController`, `Finanzas.fxml` / `FinanzasController` | — | I5 |

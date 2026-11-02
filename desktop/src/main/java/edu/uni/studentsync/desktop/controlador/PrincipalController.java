@@ -18,10 +18,6 @@ import java.util.Map;
 /** Controlador de Principal.fxml: menú, barra lateral y navegación entre las secciones. */
 public class PrincipalController {
 
-    private static final String ESTILO_BOTON = "-fx-background-color: transparent; -fx-alignment: CENTER_LEFT; -fx-padding: 8 12;";
-    private static final String ESTILO_ACTIVO = "-fx-background-color: #4A6FA5; -fx-text-fill: white; "
-            + "-fx-alignment: CENTER_LEFT; -fx-padding: 8 12; -fx-font-weight: bold;";
-
     @FXML private BorderPane raiz;
     @FXML private Label lblUsuario;
     @FXML private Button btnResumen;
@@ -73,7 +69,12 @@ public class PrincipalController {
     public void mostrar(String vista) {
         try {
             raiz.setCenter(FXMLLoader.load(getClass().getResource(MainApp.RUTA_VISTAS + vista)));
-            botones.forEach((nombre, boton) -> boton.setStyle(nombre.equals(vista) ? ESTILO_ACTIVO : ESTILO_BOTON));
+            botones.forEach((nombre, boton) -> {
+                boton.getStyleClass().remove("boton-nav-activo");
+                if (nombre.equals(vista)) {
+                    boton.getStyleClass().add("boton-nav-activo");
+                }
+            });
         } catch (IOException ex) {
             error("No se pudo abrir la sección.");
             ex.printStackTrace();
