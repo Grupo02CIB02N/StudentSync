@@ -5,6 +5,8 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -30,7 +32,7 @@ public class MainApp extends Application {
 
     /** Muestra la pantalla de inicio de sesión en la ventana indicada. */
     public static void mostrarLogin(Window ventana) throws IOException {
-        cambiarEscena(ventana, "Login.fxml", 400, 380, "StudentSync · Iniciar sesión");
+        cambiarEscena(ventana, "Login.fxml", 900, 560, "StudentSync · Iniciar sesión");
     }
 
     /** Reemplaza el contenido de la ventana por la vista FXML indicada y la centra. */
@@ -48,6 +50,14 @@ public class MainApp extends Application {
         escena.getStylesheets().add(MainApp.class.getResource(RUTA_VISTAS + "estilos.css").toExternalForm());
         Tema.aplicar(escena);
         return escena;
+    }
+
+    /** Aplica los mismos estilos a un diálogo (Alert, TextInputDialog), que abre su propia ventana. */
+    public static <D extends Dialog<?>> D conEstilos(D dialogo) {
+        DialogPane panel = dialogo.getDialogPane();
+        panel.getStylesheets().add(MainApp.class.getResource(RUTA_VISTAS + "estilos.css").toExternalForm());
+        Tema.aplicar(panel);
+        return dialogo;
     }
 
     /**
