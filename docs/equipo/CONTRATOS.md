@@ -33,7 +33,7 @@ Firmas **acordadas** de las clases compartidas. Sirven para que cada integrante 
 | `String generarCodigo(int idUsuario)` | ✅ | I4 (menú Cuenta) |
 | `boolean vincular(String codigo, long chatId)` | ✅ | I2 |
 | `Integer buscarUsuarioPorChat(long chatId)` | ✅ | I2 |
-| `Long buscarChatPorUsuario(int idUsuario)` | ⏳ S3 | I2 (recordatorios) |
+| `Long buscarChatPorUsuario(int idUsuario)` → `null` si no está vinculado | ✅ | I2 (recordatorios) |
 
 ### `CapturaBotDAO` + modelo `CapturaBot`
 Modelo: `new CapturaBot(idUsuario, TipoEntrada, archivoUnicoId, textoUsuario, jsonInterpretado, Procesador, tokensEntrada, tokensSalida)` con los enums `CapturaBot.TipoEntrada` (`Texto`, `Imagen`, `Voz`), `CapturaBot.Procesador` (`Local`, `IA`, `Cache`) y `CapturaBot.Estado`. El texto de más de 500 caracteres se recorta.
@@ -42,8 +42,8 @@ Modelo: `new CapturaBot(idUsuario, TipoEntrada, archivoUnicoId, textoUsuario, js
 |---|---|---|
 | `int registrar(CapturaBot c)`: guarda tipo de entrada, `archivoUnicoId`, texto, JSON, `procesadoPor`, tokens; estado `Pendiente` | ✅ | I2 |
 | `void resolver(int idCaptura, String estado)`: `Confirmada`, `Rechazada` o `Corregida` + `fechaResolucion`. Solo cambia capturas `Pendiente`; otro estado → `IllegalArgumentException` | ✅ | I2 |
-| `CapturaBot buscarPorArchivo(int idUsuario, String archivoUnicoId)` (caché, 0 tokens) | ⏳ S3 | I2 |
-| `int contarLlamadasIAHoy(int idUsuario)` (cuota diaria) | ⏳ S3 | I2 |
+| `CapturaBot buscarPorArchivo(int idUsuario, String archivoUnicoId)` (caché, 0 tokens): la más reciente no `Rechazada`; `null` si el archivo es nuevo | ✅ | I2 |
+| `int contarLlamadasIAHoy(int idUsuario)` (cuota diaria): solo `procesadoPor = 'IA'` | ✅ | I2 |
 
 ### Modelo (`edu.uni.studentsync.modelo`)
 Las clases existentes (`Usuario`, `Categoria`, `Actividad` → `Clase`/`Examen`/`Evento`, `Movimiento` → `Ingreso`/`Gasto`, `Origen`) son de **I1**. Las clases nuevas las crea el dueño del DAO correspondiente. Para cambiar una clase existente, avisar a I1.
