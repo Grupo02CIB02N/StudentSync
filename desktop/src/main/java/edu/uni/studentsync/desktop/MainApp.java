@@ -5,10 +5,12 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.io.IOException;
+import java.util.function.Consumer;
 
 /** Aplicación JavaFX: abre la ventana de inicio de sesión. */
 public class MainApp extends Application {
@@ -39,6 +41,25 @@ public class MainApp extends Application {
         stage.setScene(new Scene(raiz, ancho, alto));
         stage.setTitle(titulo);
         stage.centerOnScreen();
+    }
+
+    /**
+     * Abre una vista FXML como ventana modal y espera a que se cierre.
+     * Antes de mostrarla entrega su controlador a preparar (para pasarle datos). Devuelve el controlador.
+     */
+    public static <T> T abrirDialogo(Window duenio, String vista, String titulo, Consumer<T> preparar) throws IOException {
+        FXMLLoader loader = new FXMLLoader(MainApp.class.getResource(RUTA_VISTAS + vista));
+        Parent raiz = loader.load();
+        T controlador = loader.getController();
+        preparar.accept(controlador);
+        Stage dialogo = new Stage();
+        dialogo.initOwner(duenio);
+        dialogo.initModality(Modality.WINDOW_MODAL);
+        dialogo.setTitle(titulo);
+        dialogo.setScene(new Scene(raiz));
+        dialogo.setResizable(false);
+        dialogo.showAndWait();
+        return controlador;
     }
 
     public static void main(String[] args) {

@@ -1,0 +1,37 @@
+# Casos de prueba — StudentSync
+
+Trazabilidad: requisito → historia → caso de prueba (ver `docs/PROYECTO.md`, matriz de trazabilidad).
+**Tipo:** A = automática (JUnit, se ejecuta con `mvnw test`) · M = manual (con captura en `docs/pruebas/img/`).
+Entorno: Windows 11 · JDK 21 · SQL Server 2025 Developer · IntelliJ IDEA 2025.3.
+
+## Funcionales y de validación
+
+| ID | Requisito | Tipo | Pasos | Resultado esperado | Resultado obtenido | Fecha |
+|---|---|---|---|---|---|---|
+| CP-01 | RF-01 | A + M | A: `ActividadDAOTest.registraYLeeCadaSubclaseConSusDatos`. M: Horarios → nueva actividad válida | La actividad aparece en Horarios el día correspondiente | A: ✅ pasa · M: pendiente | 2026-11-02 |
+| CP-02 | RF-01 | A + M | A: `ModeloTest.rechazaActividadConFinAntesDelInicio`. M: formulario con fin ≤ inicio | Se rechaza con un mensaje claro, sin guardar | A: ✅ pasa · M: pendiente | 2026-11-02 |
+| CP-03 | RF-02 | A + M | A: `MovimientoDAOTest.listarDelMesBalanceYEliminar`. M: Finanzas → + Gasto de S/ 15.00 | Aparece en la tabla y el balance del mes baja S/ 15.00 | A: ✅ pasa · M: pendiente | 2026-11-02 |
+| CP-04 | RF-02 | A + M | A: `ModeloTest.rechazaMovimientoConMontoCeroONegativo` y `leerMontoAceptaFormatosComunesYRechazaLosInvalidos`. M: + Gasto con monto 0, -5 y "doce" | Mensaje "El monto debe ser mayor que cero." / "Ingrese un monto válido"; no se guarda | A: ✅ pasa · M: pendiente | 2026-11-02 |
+| CP-05 | RF-03 | M | Enviar al bot la foto de un cronograma de prueba con 4 exámenes → "sí" | El bot lista los 4 con fecha y hora; tras "sí" hay 4 actividades tipo Examen con origen Bot | Pendiente (Sprint 2 del bot) | — |
+| CP-06 | RNF-01 | A + M | A: `SeguridadTest`. M: `SELECT usuario, claveHash, sal FROM Usuario` en SSMS | Ninguna contraseña en claro; misma contraseña → hashes distintos | A: ✅ pasa · M: pendiente | 2026-11-02 |
+| CP-07 | HU-01 | A + M | A: `UsuarioTest`, `UsuarioDAOTest.existeDetectaUsuarioOCorreoYaRegistrados`. M: Crear cuenta con datos inválidos y con un usuario existente | Mensajes claros; no se crea la cuenta | A: ✅ pasa · M: ✅ (probado por I1) | 2026-11-02 |
+| CP-08 | HU-04 | A | `RecurrenciaTest` y `ActividadDAOTest.claseLunesYMiercolesPorOchoSemanasApareceEnDieciseisFechas` | 16 ocurrencias, todas lunes o miércoles | ✅ pasa | 2026-11-02 |
+| CP-09 | HU-09 | A | `ParserLocalTest` (fechas relativas) | "gasto 10 almuerzo ayer" → fecha de ayer, sin IA | ✅ pasa | 2026-11-02 |
+
+## Transacciones
+
+| ID | Operación | Tipo | Pasos | Resultado esperado | Resultado obtenido | Fecha |
+|---|---|---|---|---|---|---|
+| CT-01 | `ConexionBD.enTransaccion` | A | `ConexionBDTest.siLaSegundaInsercionFallaLaPrimeraNoQuedaGuardada` | Nada guardado; la conexión vuelve a `autoCommit` | ✅ pasa | 2026-11-02 |
+| CT-02 | Actividad con recurrencia | A | `TransaccionActividadTest.siFallaLaActividadNoQuedaGuardadaLaRecurrencia` | Falla la actividad → la recurrencia tampoco queda | ✅ pasa | 2026-11-02 |
+| CT-03 | Confirmar varios ítems del bot | A | Pendiente (Sprint 2 del bot) | Si falla el 3.er ítem, no queda ninguno | — | — |
+| CT-04 | Pago de deuda | A | Pendiente (Sprint 3) | Un error a mitad del pago no deja nada a medias | — | — |
+
+## No funcionales (mediciones)
+
+| ID | Requisito | Cómo se mide | Meta | Resultado | Fecha |
+|---|---|---|---|---|---|
+| CN-01 | RNF-02 | Log de tiempo al abrir Resumen con 1 000 movimientos y 500 actividades | < 2 s | Pendiente (Sprint 3) | — |
+| CN-02 | RNF-03 | 3 estudiantes externos registran su primer gasto sin ayuda | ≥ 2 de 3 en < 60 s | Pendiente | — |
+| CN-03 | RNF-04 | Consulta 7 de `03_consultas.sql` tras una semana de uso | < 1 500 tokens por captura con IA | Pendiente (requiere `CapturaBot` en el bot) | — |
+| CN-04 | RNF-05 | Consulta 7: `pctTextoLocal` | ≥ 40 % | Pendiente | — |
