@@ -31,12 +31,12 @@ public class ActividadDAO {
     private static final int MAX_RECORDATORIO_MIN = 10080;
     /** Columnas fijas de la tabla (constante del código, nunca texto del usuario). */
     private static final String COLUMNAS = "a.idActividad, a.idUsuario, a.idCategoria, a.idRecurrencia, a.tipo, a.titulo, "
-            + "a.curso, a.lugar, a.docente, a.pesoPorcentaje, a.inicio, a.fin, a.recordatorioMin, a.origen";
+            + "a.curso, a.lugar, a.docente, a.pesoPorcentaje, a.inicio, a.fin, a.recordatorioMin, a.origen, a.color";
 
     /** Inserta la actividad y devuelve su id generado. */
     public int registrar(Actividad a) throws SQLException {
         String sql = "INSERT INTO Actividad (idUsuario, idCategoria, idRecurrencia, tipo, titulo, curso, lugar, docente, "
-                + "pesoPorcentaje, inicio, fin, recordatorioMin, origen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                + "pesoPorcentaje, inicio, fin, recordatorioMin, origen, color) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         Connection con = ConexionBD.obtener();
         try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, a.getIdUsuario());
@@ -54,13 +54,13 @@ public class ActividadDAO {
     /** Actualiza todos los datos de la actividad (solo si pertenece al usuario). */
     public void actualizar(Actividad a) throws SQLException {
         String sql = "UPDATE Actividad SET idCategoria = ?, idRecurrencia = ?, tipo = ?, titulo = ?, curso = ?, lugar = ?, "
-                + "docente = ?, pesoPorcentaje = ?, inicio = ?, fin = ?, recordatorioMin = ?, origen = ? "
+                + "docente = ?, pesoPorcentaje = ?, inicio = ?, fin = ?, recordatorioMin = ?, origen = ?, color = ? "
                 + "WHERE idActividad = ? AND idUsuario = ?";
         Connection con = ConexionBD.obtener();
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             asignarDatos(ps, a, 1);
-            ps.setInt(13, a.getIdActividad());
-            ps.setInt(14, a.getIdUsuario());
+            ps.setInt(14, a.getIdActividad());
+            ps.setInt(15, a.getIdUsuario());
             ps.executeUpdate();
         }
     }
@@ -213,6 +213,7 @@ public class ActividadDAO {
         ps.setTimestamp(i + 9, Timestamp.valueOf(a.getFin()));
         setEntero(ps, i + 10, a.getRecordatorioMin());
         ps.setString(i + 11, a.getOrigen().name());
+        ps.setString(i + 12, a.getColor());
     }
 
     /** Crea la subclase que corresponde a la columna tipo. */
@@ -240,6 +241,7 @@ public class ActividadDAO {
         a.setIdRecurrencia(getEntero(rs, "idRecurrencia"));
         a.setRecordatorioMin(getEntero(rs, "recordatorioMin"));
         a.setOrigen(Origen.valueOf(rs.getString("origen")));
+        a.setColor(rs.getString("color"));
         return a;
     }
 

@@ -19,6 +19,7 @@ public abstract class Actividad {
     private Integer idRecurrencia;
     private Integer recordatorioMin;
     private Origen origen = Origen.Manual;
+    private String color; // #RRGGBB, o null para el color automático por curso
 
     protected Actividad(int idUsuario, String titulo, LocalDateTime inicio, LocalDateTime fin) {
         if (titulo == null || titulo.isBlank()) {
@@ -59,6 +60,7 @@ public abstract class Actividad {
         copia.idRecurrencia = idRecurrencia;
         copia.recordatorioMin = recordatorioMin;
         copia.origen = origen;
+        copia.color = color;
         return copia;
     }
 
@@ -86,4 +88,13 @@ public abstract class Actividad {
     }
     public Origen getOrigen() { return origen; }
     public void setOrigen(Origen origen) { this.origen = origen; }
+    public String getColor() { return color; }
+
+    /** Color propio en formato #RRGGBB (mismo CHECK que la tabla), o null para el automático. */
+    public void setColor(String color) {
+        if (color != null && !color.matches("#[0-9A-Fa-f]{6}")) {
+            throw new IllegalArgumentException("El color debe tener el formato #RRGGBB.");
+        }
+        this.color = color == null ? null : color.toUpperCase();
+    }
 }
