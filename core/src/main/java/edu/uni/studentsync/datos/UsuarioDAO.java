@@ -54,4 +54,22 @@ public class UsuarioDAO {
             }
         }
     }
+
+    /**
+     * Indica si el nombre de usuario o el correo ya están registrados (activos o no),
+     * para avisarlo en el Registro antes de chocar con las restricciones UNIQUE.
+     */
+    public boolean existe(String usuario, String email) throws SQLException {
+        String sql = "SELECT CASE WHEN EXISTS (SELECT 1 FROM Usuario WHERE usuario = ? OR email = ?) "
+                + "THEN 1 ELSE 0 END";
+        Connection con = ConexionBD.obtener();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, usuario);
+            ps.setString(2, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) == 1;
+            }
+        }
+    }
 }
