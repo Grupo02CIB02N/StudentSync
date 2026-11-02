@@ -25,7 +25,7 @@ Firmas **acordadas** de las clases compartidas. Sirven para que cada integrante 
 |---|---|---|
 | `Usuario autenticar(String usuario, char[] clave)` → `null` si no coincide | ✅ | I4 (Login) |
 | `int registrar(String usuario, String nombres, String email, char[] clave)` | ✅ | I4 (Registro) |
-| `boolean existe(String usuario, String email)` | ⏳ S1 | I4 (Registro) |
+| `boolean existe(String usuario, String email)` | ✅ | I4 (Registro) |
 
 ### `VinculoTelegramDAO`
 | Firma | Estado | Usado por |
