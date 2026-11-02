@@ -3,6 +3,22 @@
 Formato: una sección por versión, con fecha y los apartados **Añadido**, **Cambiado** y **Corregido**.
 La versión `v1.0` corresponde a la entrega final (tag en `main`).
 
+## [Sin publicar] — Sprint 3
+
+### Añadido
+- App: **Resumen** con balance, gráfico de gasto por categoría, próximos 7 días, tareas vencidas y presupuestos excedidos.
+- App: pestañas de Finanzas: **Gastos fijos**, **Deudas** (registrar pago en transacción) y **Presupuestos**.
+- App: vista **mensual** de Horarios; editar y eliminar actividades (también una serie completa) con doble clic.
+- App: ventana de **Vincular Telegram** con botón copiar.
+- Bot: **recordatorios** automáticos por Telegram, sin duplicados.
+- Bot: **caché** de fotos y audios (0 tokens al reenviar) y **cuota diaria** de llamadas a la IA.
+- Bot: mensajes claros cuando una foto o un audio no se pueden leer.
+- Núcleo: `GastoFijoDAO`, `DeudaDAO` (pago transaccional), `PresupuestoDAO`, `gastoPorCategoria`, `conRecordatorioEntre`, `actualizarConRecurrencia`.
+- BD: `04_datos_carga.sql` (1 000 movimientos y 500 actividades) para medir el RNF-02.
+
+### Corregido
+- Bot: el `file_id` se codifica en la URL de descarga (revisión OWASP).
+
 ## [Sin publicar] — Sprint 2
 
 ### Añadido

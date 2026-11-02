@@ -18,11 +18,13 @@ import edu.uni.studentsync.modelo.CapturaBot;
 import edu.uni.studentsync.modelo.CapturaBot.Procesador;
 import edu.uni.studentsync.modelo.CapturaBot.TipoEntrada;
 
+import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -64,6 +66,7 @@ public class BotMain {
     private final RegistradorBot registrador = new RegistradorBot();
     private final int maxLadoFoto = Configuracion.obtenerEntero("bot.maxLadoFotoPx", 1280);
     private final int maxSegundosVoz = Configuracion.obtenerEntero("bot.maxSegundosVoz", 60);
+    private final int cuotaDiariaIA = Configuracion.obtenerEntero("bot.cuotaDiariaIA", 30);
     private GeminiClient gemini; // se crea al primer uso: el bot funciona sin API key para texto simple
 
     private final Map<Long, Pendiente> pendientes = new HashMap<>();
@@ -73,7 +76,8 @@ public class BotMain {
     }
 
     private void ejecutar() {
-        System.out.println("Bot de StudentSync iniciado. Ctrl+C para detener.");
+        new ServicioRecordatorios(telegram).iniciar();
+        System.out.println("Bot de StudentSync iniciado (con recordatorios). Ctrl+C para detener.");
         long offset = 0;
         while (true) {
             try {
@@ -201,8 +205,14 @@ public class BotMain {
             mostrar(chatId, new Pendiente(p.interpretacion(), p.idCaptura(), true));
             return;
         }
+        if (cuotaAgotada(chatId, idUsuario)) {
+            return; // la interpretación anterior sigue pendiente
+        }
         String previo = "Interpretación previa: " + gson.toJson(p.interpretacion()) + "\nAplica la corrección del usuario.";
-        GeminiClient.Resultado r = gemini().interpretar(contexto(idUsuario) + "\n" + previo, texto, null, null);
+        GeminiClient.Resultado r = consultarIA(chatId, contexto(idUsuario) + "\n" + previo, texto, null, null);
+        if (r == null) {
+            return;
+        }
         resolverCaptura(p.idCaptura(), "Corregida");
         int id = guardarCaptura(idUsuario, TipoEntrada.Texto, null, texto, r.interpretacion(), Procesador.IA,
                 r.tokensEntrada(), r.tokensSalida());
@@ -223,7 +233,11 @@ public class BotMain {
                 responder(chatId, "Envíame texto, una foto o una nota de voz.");
                 return null;
             }
-            GeminiClient.Resultado r = gemini().interpretar(contexto(idUsuario), texto, null, null);
+            GeminiClient.Resultado r = cuotaAgotada(chatId, idUsuario) ? null
+                    : consultarIA(chatId, contexto(idUsuario), texto, null, null);
+            if (r == null) {
+                return null;
+            }
             int id = guardarCaptura(idUsuario, TipoEntrada.Texto, null, texto, r.interpretacion(), Procesador.IA,
                     r.tokensEntrada(), r.tokensSalida());
             return new Pendiente(r.interpretacion(), id, false);
@@ -231,7 +245,10 @@ public class BotMain {
         return interpretarArchivo(chatId, idUsuario, mensaje, texto, tieneFoto);
     }
 
-    /** Foto o nota de voz: siempre con IA. */
+    /**
+     * Foto o nota de voz. Si el mismo archivo ya se interpretó (y no se rechazó), se reutiliza
+     * sin descargarlo ni gastar tokens (caché por file_unique_id). Si no, va a la IA.
+     */
     private Pendiente interpretarArchivo(long chatId, int idUsuario, JsonObject mensaje, String texto, boolean esFoto)
             throws Exception {
         JsonObject archivoTg = esFoto ? TelegramApi.elegirFoto(mensaje.getAsJsonArray("photo"), maxLadoFoto)
@@ -240,14 +257,63 @@ public class BotMain {
             responder(chatId, "La nota de voz es muy larga. Envía una de máximo " + maxSegundosVoz + " segundos.");
             return null;
         }
+        TipoEntrada tipo = esFoto ? TipoEntrada.Imagen : TipoEntrada.Voz;
         String unicoId = archivoTg.has("file_unique_id") ? archivoTg.get("file_unique_id").getAsString() : null;
+        Pendiente deCache = desdeCache(idUsuario, tipo, unicoId, texto);
+        if (deCache != null || cuotaAgotada(chatId, idUsuario)) {
+            return deCache;
+        }
         byte[] archivo = telegram.descargarArchivo(archivoTg.get("file_id").getAsString());
         String mime = esFoto ? "image/jpeg"
                 : archivoTg.has("mime_type") ? archivoTg.get("mime_type").getAsString() : "audio/ogg";
-        GeminiClient.Resultado r = gemini().interpretar(contexto(idUsuario), texto, archivo, mime);
-        int id = guardarCaptura(idUsuario, esFoto ? TipoEntrada.Imagen : TipoEntrada.Voz, unicoId, texto,
-                r.interpretacion(), Procesador.IA, r.tokensEntrada(), r.tokensSalida());
+        GeminiClient.Resultado r = consultarIA(chatId, contexto(idUsuario), texto, archivo, mime);
+        if (r == null) {
+            return null;
+        }
+        int id = guardarCaptura(idUsuario, tipo, unicoId, texto, r.interpretacion(), Procesador.IA,
+                r.tokensEntrada(), r.tokensSalida());
         return new Pendiente(r.interpretacion(), id, false);
+    }
+
+    /** Reutiliza la interpretación de un archivo ya visto con el mismo texto acompañante, o null. */
+    private Pendiente desdeCache(int idUsuario, TipoEntrada tipo, String unicoId, String texto) throws SQLException {
+        if (unicoId == null) {
+            return null;
+        }
+        CapturaBot previa = capturaDAO.buscarPorArchivo(idUsuario, unicoId);
+        String textoActual = texto.isEmpty() ? null : texto;
+        if (previa == null || !Objects.equals(previa.getTextoUsuario(), textoActual)) {
+            return null; // archivo nuevo, o con otra indicación ("solo CB102"): se vuelve a interpretar
+        }
+        Interpretacion i = gson.fromJson(previa.getJsonInterpretado(), Interpretacion.class);
+        System.out.println("[CACHÉ] " + tipo + " reutilizada: 0 tokens");
+        return new Pendiente(i, guardarCaptura(idUsuario, tipo, unicoId, texto, i, Procesador.Cache, 0, 0), false);
+    }
+
+    /** Si el usuario ya usó hoy su cuota de llamadas a la IA, se lo explica y devuelve true. */
+    private boolean cuotaAgotada(long chatId, int idUsuario) throws SQLException {
+        if (capturaDAO.contarLlamadasIAHoy(idUsuario) < cuotaDiariaIA) {
+            return false;
+        }
+        responder(chatId, "Hoy ya usaste tus " + cuotaDiariaIA + " consultas con IA; mañana se renuevan. "
+                + "Mientras tanto entiendo los mensajes simples (escribe /ayuda) y puedes registrar en la app.");
+        return true;
+    }
+
+    /** Llama a la IA. Si falla (red, archivo ilegible, respuesta vacía), avisa al usuario y devuelve null. */
+    private GeminiClient.Resultado consultarIA(long chatId, String contexto, String texto, byte[] archivo, String mime)
+            throws InterruptedException {
+        try {
+            return gemini().interpretar(contexto, texto, archivo, mime);
+        } catch (IOException | RuntimeException ex) {
+            ex.printStackTrace(); // detalle en consola, no en el chat
+            String queArchivo = mime == null ? null : mime.startsWith("image") ? "la foto" : "la nota de voz";
+            responder(chatId, queArchivo == null
+                    ? "No pude consultar a la IA en este momento. Intenta en unos minutos o usa un formato simple (escribe /ayuda)."
+                    : "No pude leer " + queArchivo + ". Prueba con una imagen más nítida y con buena luz, "
+                    + "o un audio con menos ruido. También puedes escribírmelo.");
+            return null;
+        }
     }
 
     /** Contexto mínimo para la IA: la fecha y los nombres de las categorías del usuario (nunca montos). */

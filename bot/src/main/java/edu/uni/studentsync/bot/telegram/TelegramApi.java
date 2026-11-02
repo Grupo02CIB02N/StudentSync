@@ -8,9 +8,11 @@ import com.google.gson.JsonParser;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 /**
@@ -55,7 +57,9 @@ public class TelegramApi {
 
     /** Descarga un archivo (foto o nota de voz) a partir de su file_id. */
     public byte[] descargarArchivo(String fileId) throws IOException, InterruptedException {
-        HttpRequest info = HttpRequest.newBuilder(URI.create(urlBase + "getFile?file_id=" + fileId))
+        // el file_id viene de Telegram, pero se codifica igual antes de ponerlo en la URL (revisión OWASP)
+        HttpRequest info = HttpRequest.newBuilder(URI.create(urlBase + "getFile?file_id="
+                        + URLEncoder.encode(fileId, StandardCharsets.UTF_8)))
                 .timeout(Duration.ofSeconds(20)).GET().build();
         String ruta = resultado(http.send(info, HttpResponse.BodyHandlers.ofString()))
                 .getAsJsonObject().get("file_path").getAsString();

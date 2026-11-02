@@ -18,6 +18,9 @@ Entorno: Windows 11 · JDK 21 · SQL Server 2025 Developer · IntelliJ IDEA 2025
 | CP-08 | HU-04 | A | `RecurrenciaTest` y `ActividadDAOTest.claseLunesYMiercolesPorOchoSemanasApareceEnDieciseisFechas` | 16 ocurrencias, todas lunes o miércoles | ✅ pasa | 2026-11-02 |
 | CP-09 | HU-09 | A | `ParserLocalTest` (fechas relativas) | "gasto 10 almuerzo ayer" → fecha de ayer, sin IA | ✅ pasa | 2026-11-02 |
 | CP-10 | HU-09 | A | `CorreccionTest`, `ConversorItemsTest` | "corrige: hora 10:00" se aplica sin IA; un ítem incompleto explica qué falta | ✅ pasa | 2026-11-02 |
+| CP-11 | HU-12 | A + M | A: `ServicioRecordatoriosTest.unaOcurrenciaSeAvisaUnaSolaVez` y `ActividadDAOTest.conRecordatorioEntre...`. M: actividad con recordatorio de 30 min | Llega **un solo** mensaje 30 min antes | A: ✅ pasa · M: pendiente | 2026-11-02 |
+| CP-12 | RNF-04 | M | Enviar dos veces la misma foto al bot | La segunda vez no gasta tokens: `CapturaBot.procesadoPor = 'Cache'` y la consola muestra `[CACHÉ]` | Pendiente | — |
+| CP-13 | RNF-04 | M | Bajar `bot.cuotaDiariaIA` a 1 y enviar dos mensajes que necesiten IA | El segundo recibe el aviso amable de cuota agotada | Pendiente | — |
 
 ## Transacciones
 
