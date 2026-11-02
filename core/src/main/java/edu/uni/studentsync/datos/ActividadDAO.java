@@ -76,6 +76,26 @@ public class ActividadDAO {
         });
     }
 
+    /**
+     * Actualiza una actividad y su repetición en una transacción (editar desde Horarios):
+     * con r = null la actividad deja de repetirse; con r se guarda un patrón nuevo.
+     * El patrón anterior se borra si ya nadie lo usa.
+     */
+    public void actualizarConRecurrencia(Actividad a, Recurrencia r) throws SQLException {
+        ConexionBD.enTransaccion(con -> {
+            Actividad guardada = buscar(a.getIdUsuario(), a.getIdActividad());
+            if (guardada == null) {
+                throw new IllegalArgumentException("La actividad ya no existe.");
+            }
+            a.setIdRecurrencia(r == null ? null : new RecurrenciaDAO().registrar(r));
+            actualizar(a);
+            if (guardada.esRecurrente()) {
+                new RecurrenciaDAO().eliminarSiNoSeUsa(guardada.getIdRecurrencia());
+            }
+            return null;
+        });
+    }
+
     /** Elimina la actividad del usuario (y su patrón de repetición, si tenía uno), en transacción. */
     public void eliminar(int idUsuario, int idActividad) throws SQLException {
         ConexionBD.enTransaccion(con -> {
