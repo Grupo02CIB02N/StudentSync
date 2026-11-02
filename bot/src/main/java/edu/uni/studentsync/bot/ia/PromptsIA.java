@@ -17,6 +17,9 @@ public final class PromptsIA {
     public static final String SISTEMA =
             "Extraes registros de agenda y finanzas de un estudiante peruano. "
             + "Responde solo con el JSON del esquema. Fechas YYYY-MM-DD, horas HH:MM (24h), montos en soles. "
+            + "hi es la hora de inicio y hf la de fin: hi siempre es menor que hf. "
+            + "Horario semanal: un ítem por curso y tipo de sesión, con los días que tienen la misma hora en rep (LMXJVSD); "
+            + "c = código del curso, l = aula; si el bloque dice T, P o L agrega Teoría, Práctica o Laboratorio al título. "
             + "Si el usuario indica qué cursos o datos tomar, ignora el resto. "
             + "No inventes: omite el campo que no conozcas. Si algo es ambiguo, explícalo breve en d.";
 
@@ -44,10 +47,13 @@ public final class PromptsIA {
         props.add("hi", campo("STRING"));
         props.add("hf", campo("STRING"));
         props.add("c", campo("STRING"));
+        props.add("l", campo("STRING"));
         props.add("cat", campo("STRING"));
         props.add("rep", campo("STRING"));
         item.add("properties", props);
         item.add("required", lista("t", "ti"));
+        // sin este orden Gemini escribe los campos alfabéticamente (hf antes que hi) y confunde las horas
+        item.add("propertyOrdering", lista("t", "ti", "c", "l", "f", "hi", "hf", "rep", "m", "cat"));
 
         JsonObject arreglo = campo("ARRAY");
         arreglo.add("items", item);
@@ -58,6 +64,7 @@ public final class PromptsIA {
         propsRaiz.add("d", campo("STRING"));
         raiz.add("properties", propsRaiz);
         raiz.add("required", lista("items"));
+        raiz.add("propertyOrdering", lista("items", "d"));
         return raiz;
     }
 

@@ -27,6 +27,36 @@ public final class ConexionBD {
         return conexion;
     }
 
+    /**
+     * Ejecuta la operación como una sola transacción: commit si termina bien;
+     * rollback y se relanza la excepción si algo falla (todo o nada).
+     */
+    public static <T> T enTransaccion(OperacionSQL<T> operacion) throws SQLException {
+        return enTransaccion(obtener(), operacion);
+    }
+
+    /** Versión que recibe la conexión; separada para poder probarla sin SQL Server. */
+    static <T> T enTransaccion(Connection con, OperacionSQL<T> operacion) throws SQLException {
+        if (!con.getAutoCommit()) {
+            return operacion.ejecutar(con); // ya hay una transacción abierta: se une a ella
+        }
+        con.setAutoCommit(false);
+        try {
+            T resultado = operacion.ejecutar(con);
+            con.commit();
+            return resultado;
+        } catch (SQLException | RuntimeException ex) {
+            try {
+                con.rollback();
+            } catch (SQLException exRollback) {
+                ex.addSuppressed(exRollback);
+            }
+            throw ex;
+        } finally {
+            con.setAutoCommit(true);
+        }
+    }
+
     /** Cierra la conexión al salir de la aplicación. */
     public static synchronized void cerrar() {
         try {

@@ -1,10 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns:fx="http://javafx.com/fxml" spacing="8" style="-fx-padding: 24;">
-    <Label text="Finanzas" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
-    <Label text="En construcción · Sprint 3 (I5): ingresos y gastos, gastos fijos, deudas y gráfico por categoría."
-           wrapText="true" style="-fx-text-fill: #555;"/>
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.FinanzasController"
+      spacing="8" style="-fx-padding: 24;">
+    <Label text="Finanzas" styleClass="titulo"/>
+    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <Tab fx:id="tabMovimientos" text="Movimientos">
+            <VBox spacing="12" style="-fx-padding: 16 0 0 0;">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Button text="+ Ingreso" onAction="#onNuevoIngreso"/>
+                    <Button text="+ Gasto" styleClass="boton-primario" onAction="#onNuevoGasto"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="◀" onAction="#onMesAnterior"/>
+                    <Label fx:id="lblMes" minWidth="140" alignment="CENTER" styleClass="subtitulo"/>
+                    <Button text="▶" onAction="#onMesSiguiente"/>
+                </HBox>
+
+                <HBox spacing="12">
+                    <VBox styleClass="tarjeta" HBox.hgrow="ALWAYS">
+                        <Label text="Ingresos"/>
+                        <Label fx:id="lblIngresos" styleClass="monto-positivo"/>
+                    </VBox>
+                    <VBox styleClass="tarjeta" HBox.hgrow="ALWAYS">
+                        <Label text="Gastos"/>
+                        <Label fx:id="lblGastos" styleClass="monto-negativo"/>
+                    </VBox>
+                    <VBox styleClass="tarjeta" HBox.hgrow="ALWAYS">
+                        <Label text="Balance"/>
+                        <Label fx:id="lblBalance"/>
+                    </VBox>
+                </HBox>
+
+                <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+                    <placeholder><Label text="No hay movimientos en este mes."/></placeholder>
+                    <columns>
+                        <TableColumn fx:id="colFecha" text="Fecha" prefWidth="95"/>
+                        <TableColumn fx:id="colTipo" text="Tipo" prefWidth="75"/>
+                        <TableColumn fx:id="colCategoria" text="Categoría" prefWidth="130"/>
+                        <TableColumn fx:id="colDescripcion" text="Descripción" prefWidth="250"/>
+                        <TableColumn fx:id="colMetodo" text="Método" prefWidth="110"/>
+                        <TableColumn fx:id="colOrigen" text="Origen" prefWidth="70"/>
+                        <TableColumn fx:id="colMonto" text="Monto" prefWidth="100" style="-fx-alignment: CENTER-RIGHT;"/>
+                    </columns>
+                </TableView>
+                <HBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Eliminar seleccionado" onAction="#onEliminar"/>
+                </HBox>
+            </VBox>
+        </Tab>
+        <Tab text="Gastos fijos">
+            <fx:include source="GastosFijos.fxml"/>
+        </Tab>
+        <Tab text="Deudas">
+            <fx:include source="Deudas.fxml"/>
+        </Tab>
+        <Tab text="Presupuestos">
+            <fx:include source="Presupuestos.fxml"/>
+        </Tab>
+    </TabPane>
 </VBox>

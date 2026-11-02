@@ -8,10 +8,13 @@ import com.google.gson.JsonParser;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 
 /**
  * Cliente mínimo de la API de Telegram Bot con long polling:
@@ -53,9 +56,32 @@ public class TelegramApi {
         resultado(http.send(req, HttpResponse.BodyHandlers.ofString()));
     }
 
+    /**
+     * Registra los comandos que Telegram muestra al escribir "/" o en el botón de menú del chat.
+     * Recibe pares {comando, descripción}.
+     */
+    public void registrarComandos(List<String[]> comandos) throws IOException, InterruptedException {
+        JsonArray lista = new JsonArray();
+        for (String[] c : comandos) {
+            JsonObject comando = new JsonObject();
+            comando.addProperty("command", c[0]);
+            comando.addProperty("description", c[1]);
+            lista.add(comando);
+        }
+        JsonObject cuerpo = new JsonObject();
+        cuerpo.add("commands", lista);
+        HttpRequest req = HttpRequest.newBuilder(URI.create(urlBase + "setMyCommands"))
+                .timeout(Duration.ofSeconds(20))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(gson.toJson(cuerpo))).build();
+        resultado(http.send(req, HttpResponse.BodyHandlers.ofString()));
+    }
+
     /** Descarga un archivo (foto o nota de voz) a partir de su file_id. */
     public byte[] descargarArchivo(String fileId) throws IOException, InterruptedException {
-        HttpRequest info = HttpRequest.newBuilder(URI.create(urlBase + "getFile?file_id=" + fileId))
+        // el file_id viene de Telegram, pero se codifica igual antes de ponerlo en la URL (revisión OWASP)
+        HttpRequest info = HttpRequest.newBuilder(URI.create(urlBase + "getFile?file_id="
+                        + URLEncoder.encode(fileId, StandardCharsets.UTF_8)))
                 .timeout(Duration.ofSeconds(20)).GET().build();
         String ruta = resultado(http.send(info, HttpResponse.BodyHandlers.ofString()))
                 .getAsJsonObject().get("file_path").getAsString();

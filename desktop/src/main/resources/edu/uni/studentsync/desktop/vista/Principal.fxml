@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
@@ -28,11 +29,19 @@
                     <MenuItem text="Salir" onAction="#onSalir"/>
                 </Menu>
             </MenuBar>
-            <HBox style="-fx-padding: 8 16; -fx-background-color: #f2f4f7;">
+            <HBox styleClass="barra-superior" spacing="12" alignment="CENTER_LEFT">
                 <Label text="StudentSync" style="-fx-font-weight: bold;"/>
                 <Region HBox.hgrow="ALWAYS"/>
+                <ToggleButton fx:id="tgTemaOscuro" text="Tema oscuro" onAction="#onTemaOscuro"/>
                 <Label fx:id="lblUsuario"/>
             </HBox>
         </VBox>
     </top>
+    <left>
+        <VBox prefWidth="160" styleClass="barra-lateral">
+            <Button fx:id="btnResumen" text="Resumen" maxWidth="Infinity" styleClass="boton-nav" onAction="#onResumen"/>
+            <Button fx:id="btnHorarios" text="Horarios" maxWidth="Infinity" styleClass="boton-nav" onAction="#onHorarios"/>
+            <Button fx:id="btnFinanzas" text="Finanzas" maxWidth="Infinity" styleClass="boton-nav" onAction="#onFinanzas"/>
+        </VBox>
+    </left>
 </BorderPane>

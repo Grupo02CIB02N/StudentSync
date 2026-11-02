@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.MovimientoFormController"
+      spacing="12" prefWidth="380" style="-fx-padding: 20;">
+    <Label fx:id="lblTitulo" styleClass="titulo"/>
+    <GridPane hgap="10" vgap="10">
+        <Label text="Monto (S/)" GridPane.rowIndex="0"/>
+        <TextField fx:id="txtMonto" promptText="12.50" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Fecha" GridPane.rowIndex="1"/>
+        <DatePicker fx:id="dpFecha" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Label text="Categoría" GridPane.rowIndex="2"/>
+        <ComboBox fx:id="cbCategoria" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="Descripción" GridPane.rowIndex="3"/>
+        <TextField fx:id="txtDescripcion" promptText="Almuerzo, pasaje..." GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        <Label fx:id="lblMetodo" text="Método de pago" GridPane.rowIndex="4"/>
+        <ComboBox fx:id="cbMetodo" maxWidth="Infinity" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+    </GridPane>
+    <Label fx:id="lblMensaje" wrapText="true" styleClass="mensaje-error"/>
+    <HBox spacing="8" alignment="CENTER_RIGHT">
+        <Button text="Cancelar" cancelButton="true" onAction="#onCancelar"/>
+        <Button text="Guardar" defaultButton="true" styleClass="boton-primario" onAction="#onGuardar"/>
+    </HBox>
+</VBox>
