@@ -64,4 +64,19 @@ class CorreccionTest {
         assertFalse(Correccion.aplicar(i, "corrige 3 hora 10:00", hoy), "no hay ítem 3");
         assertFalse(Correccion.aplicar(i, "corrige monto cero", hoy));
     }
+
+    @Test
+    void ordenaLasHorasCruzadasSinIA() {
+        // caso real (02/11): la IA devolvió 15:00–13:00 y el usuario escribió "solo corregir los ordenes"
+        Interpretacion i = dosItems();
+        i.items.get(0).horaInicio = "15:00";
+        i.items.get(0).horaFin = "13:00";
+        i.items.get(1).horaFin = "10:00";
+        assertTrue(Correccion.aplicar(i, "solo corregir los ordenes, en todos los casos estan invertidos", hoy));
+        assertEquals("13:00", i.items.get(0).horaInicio);
+        assertEquals("15:00", i.items.get(0).horaFin);
+        assertEquals("08:00", i.items.get(1).horaInicio, "el que ya estaba bien no cambia");
+        assertTrue(Correccion.aplicar(i, "corrige: invierte las horas", hoy));
+        assertEquals("13:00", i.items.get(0).horaInicio, "pedirlo dos veces no las vuelve a cruzar");
+    }
 }

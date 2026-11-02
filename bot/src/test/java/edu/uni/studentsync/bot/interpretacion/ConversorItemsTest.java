@@ -67,6 +67,25 @@ class ConversorItemsTest {
     }
 
     @Test
+    void horarioSemanalSinFechaEmpiezaElPrimerDiaMarcadoYGuardaElAula() {
+        // así llega una clase leída de la foto del horario: días en rep, sin fecha (hoy es miércoles 28/10)
+        Interpretacion.Item i = item("clase", "Seguridad en Redes Industriales I - Teoría");
+        i.curso = "CBN03-M";
+        i.lugar = "Q4-001A";
+        i.horaInicio = "13:00";
+        i.horaFin = "15:00";
+        i.repite = "LJ";
+        Clase c = assertInstanceOf(Clase.class, ConversorItems.convertir(i, 1, hoy));
+        assertEquals(LocalDateTime.of(2026, 10, 29, 13, 0), c.getInicio(), "el jueves siguiente");
+        assertEquals("Q4-001A", c.getAula());
+        assertEquals("CBN03-M", c.getCurso());
+
+        i.fecha = "2026-11-03"; // martes: no es día marcado, empieza el jueves 05/11
+        assertEquals(LocalDateTime.of(2026, 11, 5, 13, 0),
+                assertInstanceOf(Clase.class, ConversorItems.convertir(i, 1, hoy)).getInicio());
+    }
+
+    @Test
     void tareaConFechaVenceAlFinalDelDia() {
         Interpretacion.Item i = item("tarea", "Informe");
         i.fecha = "2026-10-30";

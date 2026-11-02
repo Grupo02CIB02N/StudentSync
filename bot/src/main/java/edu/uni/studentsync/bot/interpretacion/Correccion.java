@@ -7,8 +7,8 @@ import java.util.regex.Pattern;
 
 /**
  * Correcciones simples sobre lo que el bot entendió, resueltas sin IA (0 tokens):
- * "corrige: hora 10:00", "corrige monto 15", "corrige 2 fecha mañana", "corrige: título Parcial de Física".
- * El número opcional indica el ítem (1 por defecto).
+ * "corrige: hora 10:00", "corrige monto 15", "corrige 2 fecha mañana", "corrige: título Parcial de Física",
+ * "corrige: invierte las horas". El número opcional indica el ítem (1 por defecto).
  */
 public final class Correccion {
 
@@ -17,6 +17,9 @@ public final class Correccion {
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern HORA = Pattern.compile("(\\d{1,2})(?::(\\d{2}))?");
     private static final Pattern FECHA_ISO = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
+    /** "invierte", "intercambia", "al revés", "el orden": las horas de inicio y fin quedaron cruzadas. */
+    private static final Pattern INVERTIR = Pattern.compile("invi?ert|intercambi|al rev[eé]s|\\borden",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private Correccion() { }
 
@@ -30,6 +33,11 @@ public final class Correccion {
      * false si hay que pedírsela a la IA.
      */
     public static boolean aplicar(Interpretacion interpretacion, String texto, LocalDate hoy) {
+        if (INVERTIR.matcher(texto).find() && !interpretacion.estaVacia()
+                && interpretacion.items.stream().anyMatch(i -> i.horaInicio != null && i.horaFin != null)) {
+            interpretacion.ordenarHoras(); // inicio siempre antes que fin
+            return true;
+        }
         Matcher m = FORMATO.matcher(texto.trim());
         if (!m.matches() || interpretacion.estaVacia()) {
             return false;

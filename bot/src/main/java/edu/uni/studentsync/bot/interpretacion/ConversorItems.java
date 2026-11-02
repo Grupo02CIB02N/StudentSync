@@ -41,7 +41,7 @@ public final class ConversorItems {
         return switch (item.tipo) {
             case "gasto", "ingreso" -> movimiento(item, idUsuario, hoy);
             case "tarea" -> tarea(item, idUsuario);
-            case "clase", "examen", "evento" -> actividad(item, idUsuario);
+            case "clase", "examen", "evento" -> actividad(item, idUsuario, hoy);
             default -> throw new IllegalArgumentException("no sé registrar \"" + item.tipo + "\"");
         };
     }
@@ -83,26 +83,45 @@ public final class ConversorItems {
         return t;
     }
 
-    private static Actividad actividad(Interpretacion.Item item, int idUsuario) {
-        if (item.fecha == null || item.horaInicio == null) {
+    private static Actividad actividad(Interpretacion.Item item, int idUsuario, LocalDate hoy) {
+        LocalDate dia = primerDia(item, hoy);
+        if (dia == null || item.horaInicio == null) {
             throw new IllegalArgumentException("falta la fecha o la hora de inicio");
         }
-        LocalDateTime inicio = fecha(item.fecha).atTime(hora(item.horaInicio));
+        LocalDateTime inicio = dia.atTime(hora(item.horaInicio));
         // sin hora de fin: las clases y exámenes suelen durar 2 horas, los eventos 1
-        LocalDateTime fin = item.horaFin != null ? fecha(item.fecha).atTime(hora(item.horaFin))
+        LocalDateTime fin = item.horaFin != null ? dia.atTime(hora(item.horaFin))
                 : inicio.plusHours("evento".equals(item.tipo) ? 1 : 2);
         Actividad a = switch (item.tipo) {
             case "clase" -> {
-                Clase c = new Clase(idUsuario, item.titulo, inicio, fin, null, null);
+                Clase c = new Clase(idUsuario, item.titulo, inicio, fin, item.lugar, null);
                 c.setCurso(item.curso);
                 yield c;
             }
-            case "examen" -> new Examen(idUsuario, item.titulo, item.curso, inicio, fin);
-            default -> new Evento(idUsuario, item.titulo, inicio, fin, null);
+            case "examen" -> {
+                Examen e = new Examen(idUsuario, item.titulo, item.curso, inicio, fin);
+                e.setLugar(item.lugar);
+                yield e;
+            }
+            default -> new Evento(idUsuario, item.titulo, inicio, fin, item.lugar);
         };
         a.setOrigen(Origen.Bot);
         a.setRecordatorioMin("examen".equals(item.tipo) ? 1440 : 30);
         return a;
+    }
+
+    /**
+     * Fecha de la actividad. Si se repite, la serie empieza el primer día marcado desde la fecha
+     * indicada (o desde hoy si no la hay): así una foto del horario no necesita fechas.
+     */
+    private static LocalDate primerDia(Interpretacion.Item item, LocalDate hoy) {
+        LocalDate desde = item.fecha == null ? null : fecha(item.fecha);
+        Recurrencia r = recurrencia(item, desde == null ? hoy : desde);
+        if (r == null) {
+            return desde;
+        }
+        LocalDate inicio = desde == null ? hoy : desde;
+        return r.fechasEntre(inicio, inicio, inicio.plusDays(6)).get(0);
     }
 
     private static LocalDate fecha(String texto) {
