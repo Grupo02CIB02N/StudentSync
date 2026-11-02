@@ -5,13 +5,9 @@ import edu.uni.studentsync.desktop.MainApp;
 import edu.uni.studentsync.desktop.Sesion;
 import edu.uni.studentsync.modelo.Usuario;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -55,11 +51,17 @@ public class LoginController {
         }
     }
 
+    @FXML
+    private void onCrearCuenta() {
+        try {
+            MainApp.cambiarEscena(txtUsuario.getScene().getWindow(), "Registro.fxml", 420, 520, "StudentSync · Crear cuenta");
+        } catch (IOException ex) {
+            lblMensaje.setText("Ocurrió un error inesperado.");
+            ex.printStackTrace();
+        }
+    }
+
     private void irAPrincipal() throws IOException {
-        Parent raiz = FXMLLoader.load(getClass().getResource(MainApp.RUTA_VISTAS + "Principal.fxml"));
-        Stage stage = (Stage) txtUsuario.getScene().getWindow();
-        stage.setScene(new Scene(raiz, 960, 640));
-        stage.setTitle("StudentSync");
-        stage.centerOnScreen();
+        MainApp.cambiarEscena(txtUsuario.getScene().getWindow(), "Principal.fxml", 1100, 700, "StudentSync");
     }
 }
