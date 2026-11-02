@@ -17,7 +17,7 @@ import java.util.Base64;
 
 /**
  * Cliente mínimo de la API REST de Gemini (generateContent), configurado para
- * gastar los menos tokens posibles (ver docs/PROYECTO.md, sección 6).
+ * gastar los menos tokens posibles.
  */
 public class GeminiClient {
 
