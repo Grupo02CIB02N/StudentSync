@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.GastosFijosController"
+      spacing="12" style="-fx-padding: 16 0 0 0;">
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <TextField fx:id="txtDescripcion" promptText="Descripción (pasaje mensual)" HBox.hgrow="ALWAYS"/>
+        <TextField fx:id="txtMonto" promptText="Monto" prefColumnCount="6"/>
+        <TextField fx:id="txtDia" promptText="Día (1-31)" prefColumnCount="5"/>
+        <ComboBox fx:id="cbCategoria" promptText="Categoría"/>
+        <Button text="Agregar" styleClass="boton-primario" onAction="#onAgregar"/>
+    </HBox>
+    <Label fx:id="lblMensaje" styleClass="mensaje-error"/>
+    <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="No tienes gastos fijos registrados."/></placeholder>
+        <columns>
+            <TableColumn fx:id="colDescripcion" text="Descripción" prefWidth="260"/>
+            <TableColumn fx:id="colCategoria" text="Categoría" prefWidth="140"/>
+            <TableColumn fx:id="colDia" text="Día de pago" prefWidth="90"/>
+            <TableColumn fx:id="colProximo" text="Próximo pago" prefWidth="110"/>
+            <TableColumn fx:id="colMonto" text="Monto" prefWidth="100" style="-fx-alignment: CENTER-RIGHT;"/>
+        </columns>
+    </TableView>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label fx:id="lblTotal" styleClass="subtitulo"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Quitar seleccionado" onAction="#onQuitar"/>
+    </HBox>
+</VBox>

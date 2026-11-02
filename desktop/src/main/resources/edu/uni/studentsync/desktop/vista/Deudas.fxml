@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.DeudasController"
+      spacing="12" style="-fx-padding: 16 0 0 0;">
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <TextField fx:id="txtAcreedor" promptText="¿A quién le debes?" HBox.hgrow="ALWAYS"/>
+        <TextField fx:id="txtMonto" promptText="Monto" prefColumnCount="6"/>
+        <DatePicker fx:id="dpVence" promptText="Vence (opcional)"/>
+        <Button text="Agregar" styleClass="boton-primario" onAction="#onAgregar"/>
+    </HBox>
+    <Label fx:id="lblMensaje" styleClass="mensaje-error"/>
+    <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="No tienes deudas registradas."/></placeholder>
+        <columns>
+            <TableColumn fx:id="colAcreedor" text="Acreedor" prefWidth="200"/>
+            <TableColumn fx:id="colTotal" text="Total" prefWidth="95" style="-fx-alignment: CENTER-RIGHT;"/>
+            <TableColumn fx:id="colPagado" text="Pagado" prefWidth="95" style="-fx-alignment: CENTER-RIGHT;"/>
+            <TableColumn fx:id="colSaldo" text="Saldo" prefWidth="95" style="-fx-alignment: CENTER-RIGHT;"/>
+            <TableColumn fx:id="colVence" text="Vence" prefWidth="100"/>
+            <TableColumn fx:id="colEstado" text="Estado" prefWidth="90"/>
+        </columns>
+    </TableView>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label fx:id="lblTotal" styleClass="subtitulo"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Registrar pago" styleClass="boton-primario" onAction="#onRegistrarPago"/>
+    </HBox>
+</VBox>

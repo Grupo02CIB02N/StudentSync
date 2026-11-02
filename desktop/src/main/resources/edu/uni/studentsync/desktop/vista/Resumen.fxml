@@ -1,12 +1,59 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.chart.PieChart?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.ResumenController"
-      spacing="8" style="-fx-padding: 24;">
-    <Label text="Resumen" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
-    <Label text="Balance del mes"/>
-    <Label fx:id="lblBalance" style="-fx-font-size: 28;"/>
-    <!-- Sprint 3 (I4, I5): próximas actividades, tareas vencidas, gasto por categoría -->
-</VBox>
+<ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.ResumenController"
+            fitToWidth="true">
+    <VBox spacing="16" style="-fx-padding: 24;">
+        <HBox spacing="12">
+            <Label text="Resumen" styleClass="titulo"/>
+            <Label fx:id="lblMes" styleClass="subtitulo"/>
+        </HBox>
+
+        <GridPane hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50"/>
+                <ColumnConstraints percentWidth="50"/>
+            </columnConstraints>
+
+            <VBox styleClass="tarjeta" GridPane.rowIndex="0" GridPane.columnIndex="0">
+                <Label text="Balance del mes"/>
+                <Label fx:id="lblBalance"/>
+                <Label fx:id="lblDetalleBalance" styleClass="texto-suave"/>
+            </VBox>
+            <VBox styleClass="tarjeta" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                <Label text="Presupuestos excedidos" styleClass="subtitulo"/>
+                <ListView fx:id="listaPresupuestos" prefHeight="90">
+                    <placeholder><Label text="Ningún presupuesto excedido. ¡Bien!" styleClass="texto-suave"/></placeholder>
+                </ListView>
+            </VBox>
+
+            <VBox styleClass="tarjeta" GridPane.rowIndex="1" GridPane.columnIndex="0">
+                <Label text="Gasto por categoría" styleClass="subtitulo"/>
+                <PieChart fx:id="graficoGastos" legendVisible="true" labelsVisible="false" prefHeight="260"/>
+                <Label fx:id="lblSinGastos" text="Aún no hay gastos este mes." styleClass="texto-suave" managed="false" visible="false"/>
+            </VBox>
+            <VBox spacing="12" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                <VBox styleClass="tarjeta" VBox.vgrow="ALWAYS">
+                    <Label text="Próximos 7 días" styleClass="subtitulo"/>
+                    <ListView fx:id="listaActividades" prefHeight="150">
+                        <placeholder><Label text="No tienes actividades en los próximos 7 días." styleClass="texto-suave"/></placeholder>
+                    </ListView>
+                </VBox>
+                <VBox styleClass="tarjeta">
+                    <Label text="Tareas vencidas" styleClass="subtitulo"/>
+                    <ListView fx:id="listaVencidas" prefHeight="90">
+                        <placeholder><Label text="No tienes tareas vencidas." styleClass="texto-suave"/></placeholder>
+                    </ListView>
+                </VBox>
+            </VBox>
+        </GridPane>
+    </VBox>
+</ScrollPane>

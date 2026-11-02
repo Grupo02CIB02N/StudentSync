@@ -43,7 +43,8 @@ class VistasTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"Login.fxml", "Registro.fxml", "Principal.fxml", "Resumen.fxml", "Horarios.fxml",
-            "Tareas.fxml", "Finanzas.fxml", "MovimientoForm.fxml", "ActividadForm.fxml"})
+            "Tareas.fxml", "Finanzas.fxml", "MovimientoForm.fxml", "ActividadForm.fxml", "GastosFijos.fxml",
+            "Deudas.fxml", "Presupuestos.fxml"})
     void laVistaCargaSinErrores(String vista) throws Exception {
         assumeTrue(disponible, "Sin pantalla o sin SQL Server: prueba de vistas omitida");
         CompletableFuture<Object> resultado = new CompletableFuture<>();
