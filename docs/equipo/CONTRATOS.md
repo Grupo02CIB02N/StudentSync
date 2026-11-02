@@ -1,0 +1,119 @@
+# Contratos entre módulos
+
+Firmas **acordadas** de las clases compartidas. Sirven para que cada integrante programe contra ellas **antes** de que estén implementadas, sin esperar al dueño.
+
+**Reglas**
+- Solo el **dueño** implementa y cambia la clase. Para cambiar una firma: Issue → acuerdo con quien la usa → el dueño actualiza este archivo **en el mismo PR** que el código.
+- Si una firma todavía no existe en el código, quien la necesita puede usar un *stub* temporal **en su propia rama**, nunca en `develop`.
+- ✅ = ya existe en el código base · ⏳ = pendiente (sprint indicado).
+- Todos los métodos de DAO lanzan `SQLException` y filtran por `idUsuario` cuando corresponde.
+
+---
+
+## 1. Núcleo — dueño **I1**
+
+### `edu.uni.studentsync.datos.ConexionBD`
+| Firma | Estado | Usado por |
+|---|---|---|
+| `static Connection obtener()` | ✅ | todos los DAO |
+| `static void cerrar()` | ✅ | `MainApp.stop()` |
+| `static <T> T enTransaccion(OperacionSQL<T> operacion)`: ejecuta la operación con `autoCommit=false`; hace `commit` si termina bien y `rollback` + relanza si falla | ⏳ S2 | I2 (confirmar varios ítems), I3 (pago de deuda, actividad con recurrencia) |
+| `@FunctionalInterface interface OperacionSQL<T> { T ejecutar(Connection con) throws SQLException; }` | ⏳ S2 | ídem |
+
+### `UsuarioDAO`
+| Firma | Estado | Usado por |
+|---|---|---|
+| `Usuario autenticar(String usuario, char[] clave)` → `null` si no coincide | ✅ | I4 (Login) |
+| `int registrar(String usuario, String nombres, String email, char[] clave)` | ✅ | I4 (Registro) |
+| `boolean existe(String usuario, String email)` | ⏳ S1 | I4 (Registro) |
+
+### `VinculoTelegramDAO`
+| Firma | Estado | Usado por |
+|---|---|---|
+| `String generarCodigo(int idUsuario)` | ✅ | I4 (menú Cuenta) |
+| `boolean vincular(String codigo, long chatId)` | ✅ | I2 |
+| `Integer buscarUsuarioPorChat(long chatId)` | ✅ | I2 |
+| `Long buscarChatPorUsuario(int idUsuario)` | ⏳ S3 | I2 (recordatorios) |
+
+### `CapturaBotDAO` + modelo `CapturaBot`
+| Firma | Estado | Usado por |
+|---|---|---|
+| `int registrar(CapturaBot c)`: guarda tipo de entrada, `archivoUnicoId`, texto, JSON, `procesadoPor`, tokens; estado `Pendiente` | ⏳ S2 | I2 |
+| `void resolver(int idCaptura, String estado)`: `Confirmada`, `Rechazada` o `Corregida` + `fechaResolucion` | ⏳ S2 | I2 |
+| `CapturaBot buscarPorArchivo(int idUsuario, String archivoUnicoId)` (caché, 0 tokens) | ⏳ S3 | I2 |
+| `int contarLlamadasIAHoy(int idUsuario)` (cuota diaria) | ⏳ S3 | I2 |
+
+### Modelo (`edu.uni.studentsync.modelo`)
+Las clases existentes (`Usuario`, `Categoria`, `Actividad` → `Clase`/`Examen`/`Evento`, `Movimiento` → `Ingreso`/`Gasto`, `Origen`) son de **I1**. Las clases nuevas las crea el dueño del DAO correspondiente. Para cambiar una clase existente, avisar a I1.
+
+---
+
+## 2. Datos del dominio — dueño **I3** (también dueño de `database/`)
+
+### `CategoriaDAO`
+| Firma | Estado | Usado por |
+|---|---|---|
+| `List<Categoria> listar(int idUsuario, Categoria.Ambito ambito)` | ⏳ S1 | I4, I5 (combos) |
+| `int registrar(Categoria c)` | ⏳ S1 | I4, I5 |
+| `List<String> nombres(int idUsuario)` | ⏳ S1 | I5 (contexto de la IA) |
+| `Integer buscarIdPorNombre(int idUsuario, Categoria.Ambito ambito, String nombre)` → `null` si no existe | ⏳ S1 | I2 (bot) |
+
+### `ActividadDAO`
+Lee `tipo` y crea la subclase correcta (`Clase`, `Examen`, `Evento`).
+
+| Firma | Estado | Usado por |
+|---|---|---|
+| `int registrar(Actividad a)` | ⏳ S1 | I4, I2 |
+| `void actualizar(Actividad a)` | ⏳ S1 | I4 |
+| `void eliminar(int idUsuario, int idActividad)` | ⏳ S1 | I4 |
+| `List<Actividad> listarEntre(int idUsuario, LocalDateTime desde, LocalDateTime hasta)`, **incluye las ocurrencias de las recurrentes** | ⏳ S1 (sin recurrencia) / S2 (con recurrencia) | I4 (Horarios), I5 (Resumen) |
+| `int registrarConRecurrencia(Actividad a, Recurrencia r)`, en **transacción** | ⏳ S2 | I4, I2 |
+| `List<Actividad> conRecordatorioEntre(LocalDateTime desde, LocalDateTime hasta)` (todos los usuarios) | ⏳ S3 | I2 (recordatorios) |
+
+### `TareaDAO` + modelo `Tarea`
+| Firma | Estado | Usado por |
+|---|---|---|
+| `int registrar(Tarea t)` | ⏳ S2 | I4, I2 |
+| `List<Tarea> listarPendientes(int idUsuario)` | ⏳ S2 | I4 |
+| `void marcarCompletada(int idUsuario, int idTarea, boolean completada)` | ⏳ S2 | I4 |
+| `void eliminar(int idUsuario, int idTarea)` | ⏳ S2 | I4 |
+| `List<Tarea> listarVencidas(int idUsuario)` | ⏳ S2 | I5 (Resumen) |
+
+### `MovimientoDAO`
+| Firma | Estado | Usado por |
+|---|---|---|
+| `int registrar(Movimiento m)` | ✅ | I2, I5 |
+| `BigDecimal balanceDelMes(int idUsuario, YearMonth mes)` | ✅ | I5 |
+| `List<Movimiento> listarDelMes(int idUsuario, YearMonth mes)` | ⏳ S2 | I5 |
+| `void eliminar(int idUsuario, int idMovimiento)` | ⏳ S2 | I5 |
+| `Map<String, BigDecimal> gastoPorCategoria(int idUsuario, YearMonth mes)` | ⏳ S3 | I5 (gráfico) |
+
+### `GastoFijoDAO`, `DeudaDAO`, `PresupuestoDAO` + modelos
+| Firma | Estado | Usado por |
+|---|---|---|
+| `GastoFijoDAO`: `listar(int idUsuario)`, `registrar(GastoFijo g)`, `desactivar(int idUsuario, int id)` | ⏳ S3 | I5 |
+| `DeudaDAO`: `listar(int idUsuario)`, `registrar(Deuda d)` | ⏳ S3 | I5 |
+| `DeudaDAO.registrarPago(int idUsuario, int idDeuda, BigDecimal monto, LocalDate fecha)`, en **transacción**: suma a `montoPagado`, inserta un `Gasto` y, si se completa, pasa a `Pagada` | ⏳ S3 | I5 |
+| `PresupuestoDAO`: `guardar(Presupuesto p)` (inserta o actualiza), `List<Presupuesto> listarExcedidos(int idUsuario, YearMonth mes)` | ⏳ S3 | I5, I2 (alerta) |
+
+---
+
+## 3. Bot — dueño **I2** (interpretación) e **I5** (IA)
+
+| Clase | Firma | Dueño | Estado |
+|---|---|---|---|
+| `ParserLocal` | `Optional<Interpretacion> interpretar(String texto, LocalDate hoy)` | I2 | ✅ |
+| `Interpretacion` / `Interpretacion.Item` | campos JSON cortos: `t, ti, m, f, hi, hf, c, cat, rep` y `d` | I2 + I5 (cambiarlos obliga a cambiar `PromptsIA.esquema()`) | ✅ |
+| `GeminiClient` | `Resultado interpretar(String contexto, String textoUsuario, byte[] archivo, String mimeType)` | I5 | ✅ |
+| `PromptsIA` | `String contexto(LocalDate hoy, List<String> categorias)`, `JsonObject esquema()` | I5 | ✅ |
+| `TelegramApi` | `obtenerActualizaciones`, `enviarMensaje`, `descargarArchivo`, `elegirFoto` | I2 | ✅ |
+
+## 4. Escritorio — dueños **I4** (estructura y Horarios) e **I5** (Finanzas y Resumen)
+
+| Elemento | Contrato | Dueño |
+|---|---|---|
+| `Sesion.getUsuario()` | usuario logueado (lanza excepción si no hay sesión) | I4 |
+| `PrincipalController` | menú y método `mostrar("Vista.fxml")` para cargar una vista en el centro. Agregar una opción de menú → pedirlo a I4 | I4 |
+| `MainApp.RUTA_VISTAS` | carpeta de los FXML | I4 |
+| `estilos.css` (S2) | hoja de estilos común; las demás vistas la usan sin redefinir colores | I4 |
+| `Resumen.fxml` / `ResumenController`, `Finanzas.fxml` / `FinanzasController` | — | I5 |

@@ -1,0 +1,54 @@
+package edu.uni.studentsync.modelo;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+
+/**
+ * Actividad con hora de inicio y fin. Superclase de Clase, Examen y Evento
+ * (Guía 3: herencia aplicada al dominio del proyecto).
+ */
+public abstract class Actividad {
+
+    private int idActividad;
+    private final int idUsuario;
+    private String titulo;
+    private LocalDateTime inicio;
+    private LocalDateTime fin;
+    private Integer idCategoria;
+    private Origen origen = Origen.Manual;
+
+    protected Actividad(int idUsuario, String titulo, LocalDateTime inicio, LocalDateTime fin) {
+        if (titulo == null || titulo.isBlank()) {
+            throw new IllegalArgumentException("El título es obligatorio.");
+        }
+        if (inicio == null || fin == null || !fin.isAfter(inicio)) {
+            throw new IllegalArgumentException("La hora de fin debe ser posterior a la de inicio.");
+        }
+        this.idUsuario = idUsuario;
+        this.titulo = titulo.trim();
+        this.inicio = inicio;
+        this.fin = fin;
+    }
+
+    /** Valor de la columna tipo: 'Clase', 'Examen' o 'Evento'. */
+    public abstract String getTipo();
+
+    /** Texto breve para listas y mensajes del bot. */
+    public String resumen() {
+        return getTipo() + " · " + titulo + " · " + inicio.toLocalDate() + " "
+                + inicio.toLocalTime() + "–" + fin.toLocalTime();
+    }
+
+    public Duration duracion() { return Duration.between(inicio, fin); }
+
+    public int getIdActividad() { return idActividad; }
+    public void setIdActividad(int idActividad) { this.idActividad = idActividad; }
+    public int getIdUsuario() { return idUsuario; }
+    public String getTitulo() { return titulo; }
+    public LocalDateTime getInicio() { return inicio; }
+    public LocalDateTime getFin() { return fin; }
+    public Integer getIdCategoria() { return idCategoria; }
+    public void setIdCategoria(Integer idCategoria) { this.idCategoria = idCategoria; }
+    public Origen getOrigen() { return origen; }
+    public void setOrigen(Origen origen) { this.origen = origen; }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="8" style="-fx-padding: 24;">
+    <Label text="Horarios" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+    <Label text="En construcción · Sprint 2 (I4): vista semanal, actividades recurrentes y tareas con check."
+           wrapText="true" style="-fx-text-fill: #555;"/>
+</VBox>

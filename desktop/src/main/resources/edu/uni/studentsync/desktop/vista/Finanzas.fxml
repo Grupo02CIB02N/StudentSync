@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="8" style="-fx-padding: 24;">
+    <Label text="Finanzas" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+    <Label text="En construcción · Sprint 3 (I5): ingresos y gastos, gastos fijos, deudas y gráfico por categoría."
+           wrapText="true" style="-fx-text-fill: #555;"/>
+</VBox>

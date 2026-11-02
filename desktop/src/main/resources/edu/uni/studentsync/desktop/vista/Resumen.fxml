@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.ResumenController"
+      spacing="8" style="-fx-padding: 24;">
+    <Label text="Resumen" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+    <Label text="Balance del mes"/>
+    <Label fx:id="lblBalance" style="-fx-font-size: 28;"/>
+    <!-- Sprint 3 (I4, I5): próximas actividades, tareas vencidas, gasto por categoría -->
+</VBox>

@@ -1,0 +1,65 @@
+package edu.uni.studentsync.desktop.controlador;
+
+import edu.uni.studentsync.datos.UsuarioDAO;
+import edu.uni.studentsync.desktop.MainApp;
+import edu.uni.studentsync.desktop.Sesion;
+import edu.uni.studentsync.modelo.Usuario;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.sql.SQLException;
+import java.util.Arrays;
+
+/** Controlador de Login.fxml (Guías 4 y 5). */
+public class LoginController {
+
+    @FXML private TextField txtUsuario;
+    @FXML private PasswordField txtPassword;
+    @FXML private Label lblMensaje;
+
+    private final UsuarioDAO usuarioDAO = new UsuarioDAO();
+
+    @FXML
+    private void onIngresar() {
+        String usuario = txtUsuario.getText().trim();
+        char[] clave = txtPassword.getText().toCharArray();
+
+        if (usuario.isEmpty() || clave.length == 0) {
+            lblMensaje.setText("Ingrese usuario y contraseña.");
+            return;
+        }
+        try {
+            Usuario u = usuarioDAO.autenticar(usuario, clave);
+            if (u == null) {
+                lblMensaje.setText("Usuario o contraseña incorrectos.");
+                return;
+            }
+            Sesion.iniciar(u);
+            irAPrincipal();
+        } catch (SQLException ex) {
+            lblMensaje.setText("No se pudo conectar a la base de datos.");
+            ex.printStackTrace(); // el detalle va a la consola, no a la pantalla
+        } catch (IOException | RuntimeException ex) {
+            lblMensaje.setText("Ocurrió un error inesperado.");
+            ex.printStackTrace();
+        } finally {
+            Arrays.fill(clave, '\0');
+            txtPassword.clear();
+        }
+    }
+
+    private void irAPrincipal() throws IOException {
+        Parent raiz = FXMLLoader.load(getClass().getResource(MainApp.RUTA_VISTAS + "Principal.fxml"));
+        Stage stage = (Stage) txtUsuario.getScene().getWindow();
+        stage.setScene(new Scene(raiz, 960, 640));
+        stage.setTitle("StudentSync");
+        stage.centerOnScreen();
+    }
+}

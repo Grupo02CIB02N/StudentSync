@@ -1,0 +1,27 @@
+# Compila y ejecuta las pruebas unitarias en cada push y pull request.
+# Evidencia de "código compilando sin errores" para la entrega final.
+name: Compilar y probar
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Compilar y probar
+        run: |
+          chmod +x mvnw
+          ./mvnw -B -ntp test

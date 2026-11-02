@@ -1,0 +1,11 @@
+# Finales de línea consistentes entre Windows (equipo) y Linux (CI de GitHub)
+* text=auto
+mvnw text eol=lf
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.jar binary
+*.bak binary
+*.vpp binary
+*.png binary
+*.docx binary
+*.pdf binary

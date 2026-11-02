@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane fx:id="raiz" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="edu.uni.studentsync.desktop.controlador.PrincipalController">
+    <top>
+        <VBox>
+            <MenuBar>
+                <Menu text="Secciones">
+                    <MenuItem text="Resumen" onAction="#onResumen"/>
+                    <MenuItem text="Horarios" onAction="#onHorarios"/>
+                    <MenuItem text="Finanzas" onAction="#onFinanzas"/>
+                </Menu>
+                <Menu text="Cuenta">
+                    <MenuItem text="Vincular Telegram" onAction="#onVincularTelegram"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem text="Cerrar sesión" onAction="#onCerrarSesion"/>
+                    <MenuItem text="Salir" onAction="#onSalir"/>
+                </Menu>
+            </MenuBar>
+            <HBox style="-fx-padding: 8 16; -fx-background-color: #f2f4f7;">
+                <Label text="StudentSync" style="-fx-font-weight: bold;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblUsuario"/>
+            </HBox>
+        </VBox>
+    </top>
+</BorderPane>

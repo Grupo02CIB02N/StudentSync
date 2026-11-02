@@ -1,0 +1,23 @@
+# Secretos: contraseñas, tokens y API keys (guía 5, semana 9)
+config.properties
+*.env
+
+# Compilación
+target/
+*.class
+
+# IntelliJ IDEA
+.idea/workspace.xml
+.idea/shelf/
+.idea/usage.statistics.xml
+.idea/dictionaries/
+*.iws
+out/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Respaldos de SQL Server: solo se versiona el backup oficial de la entrega (E1)
+*.bak
+!db-backup/*.bak
