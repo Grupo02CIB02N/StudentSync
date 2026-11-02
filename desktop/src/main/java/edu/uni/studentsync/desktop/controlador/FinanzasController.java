@@ -12,6 +12,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
@@ -31,6 +32,7 @@ public class FinanzasController {
     private static final DateTimeFormatter FORMATO_MES = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.of("es", "PE"));
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+    @FXML private Tab tabMovimientos;
     @FXML private Label lblMes;
     @FXML private Label lblIngresos;
     @FXML private Label lblGastos;
@@ -57,6 +59,12 @@ public class FinanzasController {
         colMetodo.setCellValueFactory(c -> texto(c.getValue() instanceof Gasto g ? g.getMetodoPago() : ""));
         colOrigen.setCellValueFactory(c -> texto(c.getValue().getOrigen().name()));
         colMonto.setCellValueFactory(c -> texto(soles(c.getValue().efectoEnBalance())));
+        // un pago de deuda registrado en otra pestaña también es un gasto: se recarga al volver
+        tabMovimientos.selectedProperty().addListener((obs, antes, seleccionada) -> {
+            if (seleccionada) {
+                cargar();
+            }
+        });
         cargar();
     }
 

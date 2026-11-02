@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.PresupuestosController"
+      spacing="12" style="-fx-padding: 16 0 0 0;">
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label fx:id="lblMes" styleClass="subtitulo"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ComboBox fx:id="cbCategoria" promptText="Categoría"/>
+        <TextField fx:id="txtLimite" promptText="Límite del mes" prefColumnCount="7"/>
+        <Button text="Guardar" styleClass="boton-primario" onAction="#onGuardar"/>
+    </HBox>
+    <Label text="Si la categoría ya tiene presupuesto este mes, se actualiza el límite." styleClass="texto-suave"/>
+    <Label fx:id="lblMensaje" styleClass="mensaje-error"/>
+    <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="No hay presupuestos para este mes."/></placeholder>
+        <columns>
+            <TableColumn fx:id="colCategoria" text="Categoría" prefWidth="200"/>
+            <TableColumn fx:id="colLimite" text="Límite" prefWidth="110" style="-fx-alignment: CENTER-RIGHT;"/>
+            <TableColumn fx:id="colGastado" text="Gastado" prefWidth="110" style="-fx-alignment: CENTER-RIGHT;"/>
+            <TableColumn fx:id="colUso" text="Uso" prefWidth="110"/>
+        </columns>
+    </TableView>
+    <HBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Eliminar seleccionado" onAction="#onEliminar"/>
+    </HBox>
+</VBox>

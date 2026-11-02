@@ -62,6 +62,11 @@
 .bloque-actividad .label { -fx-text-fill: white; -fx-font-size: 11px; }
 .bloque-titulo { -fx-font-weight: bold; }
 
+/* ---------- Finanzas ---------- */
+.fila-excedida { -fx-background-color: #fdecea; }
+.fila-excedida:selected { -fx-background-color: -color-primario; }
+.tab-pane .tab { -fx-padding: 4 14; }
+
 /* ---------- Tareas ---------- */
 .panel-tareas { -fx-background-color: -color-superficie; -fx-padding: 12; -fx-spacing: 8; -fx-border-color: -color-borde; -fx-border-width: 0 0 0 1; }
 .tarea-vencida { -fx-text-fill: -color-error; }
