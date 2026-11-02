@@ -1,22 +1,24 @@
 package edu.uni.studentsync.bot;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import edu.uni.studentsync.bot.ia.GeminiClient;
 import edu.uni.studentsync.bot.ia.PromptsIA;
+import edu.uni.studentsync.bot.interpretacion.Correccion;
 import edu.uni.studentsync.bot.interpretacion.Interpretacion;
 import edu.uni.studentsync.bot.interpretacion.ParserLocal;
 import edu.uni.studentsync.bot.telegram.TelegramApi;
 import edu.uni.studentsync.config.Configuracion;
-import edu.uni.studentsync.datos.MovimientoDAO;
+import edu.uni.studentsync.datos.CapturaBotDAO;
+import edu.uni.studentsync.datos.CategoriaDAO;
 import edu.uni.studentsync.datos.VinculoTelegramDAO;
-import edu.uni.studentsync.modelo.Gasto;
-import edu.uni.studentsync.modelo.Ingreso;
-import edu.uni.studentsync.modelo.Movimiento;
-import edu.uni.studentsync.modelo.Origen;
+import edu.uni.studentsync.modelo.CapturaBot;
+import edu.uni.studentsync.modelo.CapturaBot.Procesador;
+import edu.uni.studentsync.modelo.CapturaBot.TipoEntrada;
 
-import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -26,7 +28,8 @@ import java.util.Set;
 
 /**
  * Bot de Telegram de StudentSync. Flujo: mensaje → parser local o IA → el bot muestra
- * lo que entendió → el usuario confirma → se registra con los DAO del core.
+ * lo que entendió → el usuario confirma o corrige → se registra con los DAO del core.
+ * Cada interpretación queda en CapturaBot con su costo en tokens (RNF-04, RNF-05).
  */
 public class BotMain {
 
@@ -45,18 +48,25 @@ public class BotMain {
 
             Para lo demás (horarios, exámenes, reuniones) escríbeme con tus palabras,
             mándame la foto de tu cronograma o una nota de voz.
-            Siempre te muestro lo que entendí y solo registro si respondes "sí".""";
+            Siempre te muestro lo que entendí y solo registro si respondes "sí".
+            Si algo salió mal, corrígelo así: "corrige: hora 10:00", "corrige monto 15",
+            "corrige 2 fecha mañana" (el número es el ítem).""";
+
+    /** Interpretación que espera "sí", "no" o una corrección, con su fila en CapturaBot (0 si no se guardó). */
+    private record Pendiente(Interpretacion interpretacion, int idCaptura, boolean corregida) { }
 
     private final TelegramApi telegram = new TelegramApi(Configuracion.obtener("telegram.token"));
     private final ParserLocal parser = new ParserLocal();
+    private final Gson gson = new Gson();
     private final VinculoTelegramDAO vinculoDAO = new VinculoTelegramDAO();
-    private final MovimientoDAO movimientoDAO = new MovimientoDAO();
+    private final CapturaBotDAO capturaDAO = new CapturaBotDAO();
+    private final CategoriaDAO categoriaDAO = new CategoriaDAO();
+    private final RegistradorBot registrador = new RegistradorBot();
     private final int maxLadoFoto = Configuracion.obtenerEntero("bot.maxLadoFotoPx", 1280);
     private final int maxSegundosVoz = Configuracion.obtenerEntero("bot.maxSegundosVoz", 60);
     private GeminiClient gemini; // se crea al primer uso: el bot funciona sin API key para texto simple
 
-    /** Interpretaciones que esperan "sí" o "no" del usuario, por chat. */
-    private final Map<Long, Interpretacion> pendientes = new HashMap<>();
+    private final Map<Long, Pendiente> pendientes = new HashMap<>();
 
     public static void main(String[] args) {
         new BotMain().ejecutar();
@@ -99,115 +109,173 @@ public class BotMain {
     private void atender(long chatId, JsonObject mensaje) throws Exception {
         String texto = mensaje.has("text") ? mensaje.get("text").getAsString().trim()
                 : mensaje.has("caption") ? mensaje.get("caption").getAsString().trim() : "";
-
-        if (texto.startsWith("/start")) {
-            responder(chatId, "¡Hola! Soy el asistente de StudentSync.\n"
-                    + "1) En la app ve a Cuenta → Vincular Telegram.\n"
-                    + "2) Envíame /vincular CODIGO.\n"
-                    + "Luego puedes escribirme \"gasto 12.50 almuerzo\" o enviarme la foto de tu cronograma.\n"
-                    + "Escribe /ayuda para ver más ejemplos.");
+        if (atenderComando(chatId, texto)) {
             return;
         }
-        if (texto.startsWith("/ayuda")) {
-            responder(chatId, AYUDA);
-            return;
-        }
-        if (texto.startsWith("/vincular")) {
-            String codigo = texto.substring("/vincular".length()).trim();
-            boolean ok = !codigo.isEmpty() && vinculoDAO.vincular(codigo, chatId);
-            responder(chatId, ok ? "Cuenta vinculada. ¡Ya puedes registrar desde aquí!"
-                    : "Código inválido o vencido. Genera uno nuevo desde la app.");
-            return;
-        }
-
         Integer idUsuario = vinculoDAO.buscarUsuarioPorChat(chatId);
         if (idUsuario == null) {
             responder(chatId, "Primero vincula tu cuenta: en la app ve a Cuenta → Vincular Telegram.");
             return;
         }
 
-        // Confirmación: se resuelve localmente, nunca va a la IA
+        // Confirmación y correcciones simples: se resuelven localmente, nunca van a la IA
+        Pendiente pendiente = pendientes.get(chatId);
         String respuesta = texto.toLowerCase();
-        if (pendientes.containsKey(chatId) && (RESPUESTAS_SI.contains(respuesta) || RESPUESTAS_NO.contains(respuesta))) {
-            Interpretacion pendiente = pendientes.remove(chatId);
-            responder(chatId, RESPUESTAS_SI.contains(respuesta) ? registrar(idUsuario, pendiente) : "Listo, no registré nada.");
+        if (pendiente != null && (RESPUESTAS_SI.contains(respuesta) || RESPUESTAS_NO.contains(respuesta))) {
+            pendientes.remove(chatId);
+            responder(chatId, RESPUESTAS_SI.contains(respuesta) ? confirmar(chatId, idUsuario, pendiente) : rechazar(pendiente));
+            return;
+        }
+        if (pendiente != null && Correccion.esCorreccion(texto)) {
+            corregir(chatId, idUsuario, pendiente, texto);
             return;
         }
 
-        Interpretacion interpretacion = interpretar(chatId, mensaje, texto);
-        if (interpretacion == null) {
+        Pendiente nueva = interpretar(chatId, idUsuario, mensaje, texto);
+        if (nueva == null) {
             return; // ya se respondió al usuario
         }
-        if (interpretacion.estaVacia()) {
-            responder(chatId, "No encontré nada para registrar."
-                    + (interpretacion.duda != null ? " " + interpretacion.duda : ""));
-            return;
+        if (pendiente != null) {
+            resolverCaptura(pendiente.idCaptura(), "Rechazada"); // el usuario pasó a otro mensaje
         }
-        pendientes.put(chatId, interpretacion);
-        responder(chatId, interpretacion.describir());
+        mostrar(chatId, nueva);
     }
 
-    /** Intenta primero el parser local (0 tokens); si no aplica, usa la IA. */
-    private Interpretacion interpretar(long chatId, JsonObject mensaje, String texto) throws Exception {
+    /** Comandos que no necesitan cuenta vinculada. Devuelve true si el texto era uno de ellos. */
+    private boolean atenderComando(long chatId, String texto) throws SQLException {
+        if (texto.startsWith("/start")) {
+            responder(chatId, "¡Hola! Soy el asistente de StudentSync.\n"
+                    + "1) En la app ve a Cuenta → Vincular Telegram.\n"
+                    + "2) Envíame /vincular CODIGO.\n"
+                    + "Luego puedes escribirme \"gasto 12.50 almuerzo\" o enviarme la foto de tu cronograma.\n"
+                    + "Escribe /ayuda para ver más ejemplos.");
+            return true;
+        }
+        if (texto.startsWith("/ayuda")) {
+            responder(chatId, AYUDA);
+            return true;
+        }
+        if (texto.startsWith("/vincular")) {
+            String codigo = texto.substring("/vincular".length()).trim();
+            boolean ok = !codigo.isEmpty() && vinculoDAO.vincular(codigo, chatId);
+            responder(chatId, ok ? "Cuenta vinculada. ¡Ya puedes registrar desde aquí!"
+                    : "Código inválido o vencido. Genera uno nuevo desde la app.");
+            return true;
+        }
+        return false;
+    }
+
+    /** Muestra lo entendido y lo deja esperando confirmación; si no hay nada, cierra la captura. */
+    private void mostrar(long chatId, Pendiente p) {
+        Interpretacion i = p.interpretacion();
+        if (i.estaVacia()) {
+            resolverCaptura(p.idCaptura(), "Rechazada");
+            responder(chatId, "No encontré nada para registrar." + (i.duda != null ? " " + i.duda : ""));
+            return;
+        }
+        pendientes.put(chatId, p);
+        responder(chatId, i.describir() + "\n(O corrige, por ejemplo: \"corrige: hora 10:00\")");
+    }
+
+    private String confirmar(long chatId, int idUsuario, Pendiente p) throws SQLException {
         LocalDate hoy = LocalDate.now();
+        List<String> problemas = registrador.validar(p.interpretacion(), idUsuario, hoy);
+        if (!problemas.isEmpty()) {
+            pendientes.put(chatId, p); // sigue pendiente para que lo corrija
+            return "Todavía no puedo registrarlo:\n" + String.join("\n", problemas)
+                    + "\nCorrígelo (por ejemplo \"corrige: hora 10:00\") o responde \"no\" para descartarlo.";
+        }
+        int guardados = registrador.registrar(p.interpretacion(), idUsuario, hoy);
+        resolverCaptura(p.idCaptura(), p.corregida() ? "Corregida" : "Confirmada");
+        return "Listo, registré " + guardados + (guardados == 1 ? " elemento." : " elementos.") + " Ya aparece en la app.";
+    }
+
+    private String rechazar(Pendiente p) {
+        resolverCaptura(p.idCaptura(), "Rechazada");
+        return "Listo, no registré nada.";
+    }
+
+    /** Aplica la corrección localmente; si no se entiende, la IA rehace el JSON con la corrección. */
+    private void corregir(long chatId, int idUsuario, Pendiente p, String texto) throws Exception {
+        if (Correccion.aplicar(p.interpretacion(), texto, LocalDate.now())) {
+            mostrar(chatId, new Pendiente(p.interpretacion(), p.idCaptura(), true));
+            return;
+        }
+        String previo = "Interpretación previa: " + gson.toJson(p.interpretacion()) + "\nAplica la corrección del usuario.";
+        GeminiClient.Resultado r = gemini().interpretar(contexto(idUsuario) + "\n" + previo, texto, null, null);
+        resolverCaptura(p.idCaptura(), "Corregida");
+        int id = guardarCaptura(idUsuario, TipoEntrada.Texto, null, texto, r.interpretacion(), Procesador.IA,
+                r.tokensEntrada(), r.tokensSalida());
+        mostrar(chatId, new Pendiente(r.interpretacion(), id, true));
+    }
+
+    /** Intenta primero el parser local (0 tokens); si no aplica, usa la IA. Guarda la captura. */
+    private Pendiente interpretar(long chatId, int idUsuario, JsonObject mensaje, String texto) throws Exception {
         boolean tieneFoto = mensaje.has("photo");
         boolean tieneVoz = mensaje.has("voice");
-
         if (!tieneFoto && !tieneVoz) {
-            Optional<Interpretacion> local = parser.interpretar(texto, hoy);
+            Optional<Interpretacion> local = parser.interpretar(texto, LocalDate.now());
             if (local.isPresent()) {
-                return local.get(); // TODO Sprint 2 (I1): guardar CapturaBot con procesadoPor = 'Local'
+                int id = guardarCaptura(idUsuario, TipoEntrada.Texto, null, texto, local.get(), Procesador.Local, 0, 0);
+                return new Pendiente(local.get(), id, false);
             }
             if (texto.isEmpty()) {
                 responder(chatId, "Envíame texto, una foto o una nota de voz.");
                 return null;
             }
+            GeminiClient.Resultado r = gemini().interpretar(contexto(idUsuario), texto, null, null);
+            int id = guardarCaptura(idUsuario, TipoEntrada.Texto, null, texto, r.interpretacion(), Procesador.IA,
+                    r.tokensEntrada(), r.tokensSalida());
+            return new Pendiente(r.interpretacion(), id, false);
         }
-
-        byte[] archivo = null;
-        String mime = null;
-        if (tieneFoto) {
-            // TODO Sprint 3 (I1): si file_unique_id ya está en CapturaBot, reutilizar (caché, 0 tokens)
-            JsonObject foto = TelegramApi.elegirFoto(mensaje.getAsJsonArray("photo"), maxLadoFoto);
-            archivo = telegram.descargarArchivo(foto.get("file_id").getAsString());
-            mime = "image/jpeg";
-        } else if (tieneVoz) {
-            JsonObject voz = mensaje.getAsJsonObject("voice");
-            if (voz.get("duration").getAsInt() > maxSegundosVoz) {
-                responder(chatId, "La nota de voz es muy larga. Envía una de máximo " + maxSegundosVoz + " segundos.");
-                return null;
-            }
-            archivo = telegram.descargarArchivo(voz.get("file_id").getAsString());
-            mime = voz.has("mime_type") ? voz.get("mime_type").getAsString() : "audio/ogg";
-        }
-
-        // TODO Sprint 3 (I1): verificar la cuota diaria de llamadas a la IA (CapturaBot)
-        // TODO Sprint 2 (I5): enviar los nombres de categorías del usuario (CategoriaDAO)
-        GeminiClient.Resultado r = gemini().interpretar(PromptsIA.contexto(hoy, List.of()), texto, archivo, mime);
-        // TODO Sprint 2 (I1): guardar CapturaBot con procesadoPor = 'IA' y los tokens de r
-        return r.interpretacion();
+        return interpretarArchivo(chatId, idUsuario, mensaje, texto, tieneFoto);
     }
 
-    /** Registra lo confirmado. Por ahora solo ingresos y gastos; actividades y tareas llegan en el Sprint 2. */
-    private String registrar(int idUsuario, Interpretacion interpretacion) throws Exception {
-        int registrados = 0;
-        int omitidos = 0;
-        for (Interpretacion.Item item : interpretacion.items) {
-            if (("gasto".equals(item.tipo) || "ingreso".equals(item.tipo)) && item.monto != null && item.monto > 0) {
-                LocalDate fecha = item.fecha != null ? LocalDate.parse(item.fecha) : LocalDate.now();
-                BigDecimal monto = BigDecimal.valueOf(item.monto);
-                Movimiento m = "gasto".equals(item.tipo)
-                        ? new Gasto(idUsuario, monto, fecha, item.titulo, null)
-                        : new Ingreso(idUsuario, monto, fecha, item.titulo);
-                m.setOrigen(Origen.Bot);
-                movimientoDAO.registrar(m);
-                registrados++;
-            } else {
-                omitidos++; // TODO Sprint 2 (I3/I2): ActividadDAO y TareaDAO
-            }
+    /** Foto o nota de voz: siempre con IA. */
+    private Pendiente interpretarArchivo(long chatId, int idUsuario, JsonObject mensaje, String texto, boolean esFoto)
+            throws Exception {
+        JsonObject archivoTg = esFoto ? TelegramApi.elegirFoto(mensaje.getAsJsonArray("photo"), maxLadoFoto)
+                : mensaje.getAsJsonObject("voice");
+        if (!esFoto && archivoTg.get("duration").getAsInt() > maxSegundosVoz) {
+            responder(chatId, "La nota de voz es muy larga. Envía una de máximo " + maxSegundosVoz + " segundos.");
+            return null;
         }
-        String msg = "Registré " + registrados + " elemento(s).";
-        return omitidos == 0 ? msg : msg + " " + omitidos + " aún no se pueden registrar desde el bot (próximo sprint).";
+        String unicoId = archivoTg.has("file_unique_id") ? archivoTg.get("file_unique_id").getAsString() : null;
+        byte[] archivo = telegram.descargarArchivo(archivoTg.get("file_id").getAsString());
+        String mime = esFoto ? "image/jpeg"
+                : archivoTg.has("mime_type") ? archivoTg.get("mime_type").getAsString() : "audio/ogg";
+        GeminiClient.Resultado r = gemini().interpretar(contexto(idUsuario), texto, archivo, mime);
+        int id = guardarCaptura(idUsuario, esFoto ? TipoEntrada.Imagen : TipoEntrada.Voz, unicoId, texto,
+                r.interpretacion(), Procesador.IA, r.tokensEntrada(), r.tokensSalida());
+        return new Pendiente(r.interpretacion(), id, false);
+    }
+
+    /** Contexto mínimo para la IA: la fecha y los nombres de las categorías del usuario (nunca montos). */
+    private String contexto(int idUsuario) throws SQLException {
+        return PromptsIA.contexto(LocalDate.now(), categoriaDAO.nombres(idUsuario));
+    }
+
+    /** Guarda la captura en estado Pendiente. Si falla, el bot sigue funcionando (devuelve 0). */
+    private int guardarCaptura(int idUsuario, TipoEntrada tipo, String archivoUnicoId, String texto,
+                               Interpretacion interpretacion, Procesador procesador, int tokensEntrada, int tokensSalida) {
+        try {
+            return capturaDAO.registrar(new CapturaBot(idUsuario, tipo, archivoUnicoId, texto.isEmpty() ? null : texto,
+                    gson.toJson(interpretacion), procesador, tokensEntrada, tokensSalida));
+        } catch (SQLException | IllegalArgumentException ex) {
+            ex.printStackTrace();
+            return 0;
+        }
+    }
+
+    private void resolverCaptura(int idCaptura, String estado) {
+        if (idCaptura == 0) {
+            return;
+        }
+        try {
+            capturaDAO.resolver(idCaptura, estado);
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        }
     }
 
     private GeminiClient gemini() {
