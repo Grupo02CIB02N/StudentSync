@@ -17,8 +17,8 @@ Firmas **acordadas** de las clases compartidas. Sirven para que cada integrante 
 |---|---|---|
 | `static Connection obtener()` | ✅ | todos los DAO |
 | `static void cerrar()` | ✅ | `MainApp.stop()` |
-| `static <T> T enTransaccion(OperacionSQL<T> operacion)`: ejecuta la operación con `autoCommit=false`; hace `commit` si termina bien y `rollback` + relanza si falla | ⏳ S2 | I2 (confirmar varios ítems), I3 (pago de deuda, actividad con recurrencia) |
-| `@FunctionalInterface interface OperacionSQL<T> { T ejecutar(Connection con) throws SQLException; }` | ⏳ S2 | ídem |
+| `static <T> T enTransaccion(OperacionSQL<T> operacion)`: ejecuta la operación con `autoCommit=false`; hace `commit` si termina bien y `rollback` + relanza si falla. Si ya hay una transacción abierta, se une a ella | ✅ | I2 (confirmar varios ítems), I3 (pago de deuda, actividad con recurrencia) |
+| `@FunctionalInterface interface OperacionSQL<T> { T ejecutar(Connection con) throws SQLException; }` (archivo propio en `datos`) | ✅ | ídem |
 
 ### `UsuarioDAO`
 | Firma | Estado | Usado por |
@@ -36,10 +36,12 @@ Firmas **acordadas** de las clases compartidas. Sirven para que cada integrante 
 | `Long buscarChatPorUsuario(int idUsuario)` | ⏳ S3 | I2 (recordatorios) |
 
 ### `CapturaBotDAO` + modelo `CapturaBot`
+Modelo: `new CapturaBot(idUsuario, TipoEntrada, archivoUnicoId, textoUsuario, jsonInterpretado, Procesador, tokensEntrada, tokensSalida)` con los enums `CapturaBot.TipoEntrada` (`Texto`, `Imagen`, `Voz`), `CapturaBot.Procesador` (`Local`, `IA`, `Cache`) y `CapturaBot.Estado`. El texto de más de 500 caracteres se recorta.
+
 | Firma | Estado | Usado por |
 |---|---|---|
-| `int registrar(CapturaBot c)`: guarda tipo de entrada, `archivoUnicoId`, texto, JSON, `procesadoPor`, tokens; estado `Pendiente` | ⏳ S2 | I2 |
-| `void resolver(int idCaptura, String estado)`: `Confirmada`, `Rechazada` o `Corregida` + `fechaResolucion` | ⏳ S2 | I2 |
+| `int registrar(CapturaBot c)`: guarda tipo de entrada, `archivoUnicoId`, texto, JSON, `procesadoPor`, tokens; estado `Pendiente` | ✅ | I2 |
+| `void resolver(int idCaptura, String estado)`: `Confirmada`, `Rechazada` o `Corregida` + `fechaResolucion`. Solo cambia capturas `Pendiente`; otro estado → `IllegalArgumentException` | ✅ | I2 |
 | `CapturaBot buscarPorArchivo(int idUsuario, String archivoUnicoId)` (caché, 0 tokens) | ⏳ S3 | I2 |
 | `int contarLlamadasIAHoy(int idUsuario)` (cuota diaria) | ⏳ S3 | I2 |
 
