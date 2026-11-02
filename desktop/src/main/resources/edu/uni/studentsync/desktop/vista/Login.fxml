@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
@@ -14,4 +15,5 @@
     <PasswordField fx:id="txtPassword" promptText="Contraseña" onAction="#onIngresar"/>
     <Button text="Ingresar" defaultButton="true" maxWidth="Infinity" onAction="#onIngresar"/>
     <Label fx:id="lblMensaje" wrapText="true" style="-fx-text-fill: #b3261e;"/>
+    <Hyperlink text="¿No tienes cuenta? Crear cuenta" onAction="#onCrearCuenta"/>
 </VBox>
