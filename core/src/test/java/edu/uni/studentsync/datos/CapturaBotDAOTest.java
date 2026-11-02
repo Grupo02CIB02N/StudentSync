@@ -12,6 +12,7 @@ import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Pruebas de integración de CapturaBotDAO (requieren SQL Server; ver PruebaIntegracionBD). */
@@ -47,6 +48,33 @@ class CapturaBotDAOTest extends PruebaIntegracionBD {
 
         assertEquals("Confirmada", leer(id, "estado"));
         assertNotNull(leer(id, "fechaResolucion"));
+    }
+
+    @Test
+    void buscarPorArchivoDevuelveLaUltimaNoRechazadaDelUsuario() throws SQLException {
+        int rechazada = dao.registrar(new CapturaBot(idUsuario, TipoEntrada.Imagen, "AQADcache", null, JSON,
+                Procesador.IA, 700, 90));
+        dao.resolver(rechazada, "Rechazada");
+        int confirmada = dao.registrar(new CapturaBot(idUsuario, TipoEntrada.Imagen, "AQADcache", null, JSON,
+                Procesador.IA, 710, 92));
+        dao.resolver(confirmada, "Confirmada");
+
+        CapturaBot cache = dao.buscarPorArchivo(idUsuario, "AQADcache");
+        assertNotNull(cache);
+        assertEquals(confirmada, cache.getIdCaptura());
+        assertEquals(JSON, cache.getJsonInterpretado());
+        assertNull(dao.buscarPorArchivo(idUsuario, "AQADnuevo"), "archivo nuevo: no hay caché");
+        assertNull(dao.buscarPorArchivo(idUsuario + 1, "AQADcache"), "no se comparte entre usuarios");
+    }
+
+    @Test
+    void contarLlamadasIAHoyIgnoraLasLocalesYLasDeCache() throws SQLException {
+        int antes = dao.contarLlamadasIAHoy(idUsuario);
+        dao.registrar(new CapturaBot(idUsuario, TipoEntrada.Voz, "AQADvoz", null, JSON, Procesador.IA, 410, 38));
+        dao.registrar(new CapturaBot(idUsuario, TipoEntrada.Texto, null, "gasto 5 pan", JSON, Procesador.Local, 0, 0));
+        dao.registrar(new CapturaBot(idUsuario, TipoEntrada.Voz, "AQADvoz", null, JSON, Procesador.Cache, 0, 0));
+
+        assertEquals(antes + 1, dao.contarLlamadasIAHoy(idUsuario));
     }
 
     private String leer(int idCaptura, String columna) throws SQLException {

@@ -64,4 +64,16 @@ public class VinculoTelegramDAO {
             }
         }
     }
+
+    /** Devuelve el chat vinculado al usuario (para recordatorios), o null si aún no se vinculó. */
+    public Long buscarChatPorUsuario(int idUsuario) throws SQLException {
+        String sql = "SELECT chatId FROM VinculoTelegram WHERE idUsuario = ? AND chatId IS NOT NULL";
+        Connection con = ConexionBD.obtener();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idUsuario);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong(1) : null;
+            }
+        }
+    }
 }
