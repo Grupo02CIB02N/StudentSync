@@ -37,5 +37,5 @@ desktop.ini
 *.vpp.bak_*
 *.vpp.lck
 
-# Documentos de sustentación en borrador: se entregan por el aula virtual
-docs/sustentacion/
+# Documentación interna del equipo y borradores de sustentación (se entregan por el aula virtual)
+docs/

@@ -63,17 +63,17 @@ Los módulos declaran sus dependencias **sin versión**: la versión se cambia e
 Una tarea está terminada cuando:
 1. cumple sus criterios de aceptación;
 2. `mvnw test` pasa sin errores (y la integración continua de GitHub está en verde);
-3. tiene al menos una prueba automática o un caso de prueba documentado en `docs/pruebas/casos-de-prueba.md`;
+3. tiene al menos una prueba automática o un caso de prueba manual documentado;
 4. respeta este documento y no incluye secretos;
 5. si cambió la base de datos, los scripts de `database/` están actualizados.
 
 ## 6. Entregables obligatorios
 
-Si falta cualquiera de ellos, el proyecto no se evalúa (detalle en [`docs/ENTREGA_S15.md`](docs/ENTREGA_S15.md)):
+Si falta cualquiera de ellos, el proyecto no se evalúa:
 
 | # | Entregable | Ubicación |
 |---|---|---|
 | E1 | Backup `.bak` nativo de SQL Server, restaurable sin errores | `db-backup/` |
 | E2 | Repositorio público con historial real y README con las secciones *Backup de la base de datos* y *Versión de IntelliJ IDEA* | GitHub |
-| E3 | Documento de sustentación (`.docx` y `.pdf`) con el índice de la plantilla | `docs/` y aula virtual |
-| E4 | Diagramas UML en Visual Paradigm (`.vpp`) y su exportación | `docs/` |
+| E3 | Documento de sustentación (`.docx` y `.pdf`) con el índice de la plantilla | Aula virtual |
+| E4 | Diagramas UML en Visual Paradigm (`.vpp`) y su exportación | Aula virtual |
