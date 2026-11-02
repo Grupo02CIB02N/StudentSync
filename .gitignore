@@ -36,3 +36,6 @@ desktop.ini
 # Visual Paradigm: archivos temporales y de respaldo (el .vpp sí se versiona)
 *.vpp.bak_*
 *.vpp.lck
+
+# Documentos de sustentación en borrador: se entregan por el aula virtual
+docs/sustentacion/
