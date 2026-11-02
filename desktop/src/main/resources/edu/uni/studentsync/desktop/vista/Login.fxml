@@ -1,19 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import edu.uni.studentsync.desktop.Iconos?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.LoginController"
-      alignment="CENTER" spacing="12" style="-fx-padding: 40;">
-    <Label text="StudentSync" style="-fx-font-size: 22; -fx-font-weight: bold;"/>
-    <Label text="Tus horarios y tu dinero en un solo lugar" styleClass="texto-suave"/>
-    <TextField fx:id="txtUsuario" promptText="Usuario"/>
-    <PasswordField fx:id="txtPassword" promptText="Contraseña" onAction="#onIngresar"/>
-    <Button text="Ingresar" defaultButton="true" maxWidth="Infinity" onAction="#onIngresar"/>
-    <Label fx:id="lblMensaje" wrapText="true" styleClass="mensaje-error"/>
-    <Hyperlink text="¿No tienes cuenta? Crear cuenta" onAction="#onCrearCuenta"/>
-</VBox>
+<HBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.LoginController">
+    <!-- Panel de marca -->
+    <VBox styleClass="panel-marca" prefWidth="400" minWidth="340">
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <StackPane styleClass="marca-logo"><Label text="S"/></StackPane>
+            <Label text="StudentSync" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+        </HBox>
+        <Region VBox.vgrow="ALWAYS"/>
+        <Label text="Tu vida universitaria, en orden." styleClass="panel-marca-titulo" wrapText="true"/>
+        <Label text="Horarios, tareas y dinero en un solo lugar, con un asistente de Telegram que entiende fotos y notas de voz."
+               styleClass="panel-marca-texto" wrapText="true"/>
+        <VBox spacing="10" style="-fx-padding: 12 0 0 0;">
+            <Label text="Horario semanal y recordatorios"><graphic><Iconos fx:factory="check"/></graphic></Label>
+            <Label text="Gastos, deudas y presupuestos"><graphic><Iconos fx:factory="check"/></graphic></Label>
+            <Label text="Registra desde Telegram con IA"><graphic><Iconos fx:factory="check"/></graphic></Label>
+        </VBox>
+        <Region VBox.vgrow="ALWAYS"/>
+        <Label text="Ingeniería de Software · UNI FIEE" styleClass="panel-marca-texto"/>
+    </VBox>
+
+    <!-- Formulario -->
+    <StackPane styleClass="panel-formulario" HBox.hgrow="ALWAYS">
+        <VBox spacing="10" maxWidth="320" alignment="CENTER_LEFT">
+            <Label text="Bienvenido de nuevo" styleClass="titulo"/>
+            <Label text="Ingresa con tu cuenta para continuar." styleClass="texto-suave"/>
+            <Region minHeight="10"/>
+            <Label text="Usuario" styleClass="campo-etiqueta"/>
+            <TextField fx:id="txtUsuario" promptText="tu_usuario"/>
+            <Label text="Contraseña" styleClass="campo-etiqueta"/>
+            <PasswordField fx:id="txtPassword" promptText="••••••••" onAction="#onIngresar"/>
+            <Label fx:id="lblMensaje" wrapText="true" styleClass="mensaje-error"/>
+            <Button text="Ingresar" defaultButton="true" maxWidth="Infinity" styleClass="boton-primario, boton-ancho" onAction="#onIngresar"/>
+            <HBox alignment="CENTER" spacing="4" style="-fx-padding: 6 0 0 0;">
+                <Label text="¿No tienes cuenta?" styleClass="texto-suave"/>
+                <Hyperlink text="Crear cuenta" onAction="#onCrearCuenta"/>
+            </HBox>
+        </VBox>
+    </StackPane>
+</HBox>
