@@ -10,10 +10,10 @@
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.LoginController"
       alignment="CENTER" spacing="12" style="-fx-padding: 40;">
     <Label text="StudentSync" style="-fx-font-size: 22; -fx-font-weight: bold;"/>
-    <Label text="Tus horarios y tu dinero en un solo lugar" style="-fx-text-fill: #555;"/>
+    <Label text="Tus horarios y tu dinero en un solo lugar" styleClass="texto-suave"/>
     <TextField fx:id="txtUsuario" promptText="Usuario"/>
     <PasswordField fx:id="txtPassword" promptText="Contraseña" onAction="#onIngresar"/>
     <Button text="Ingresar" defaultButton="true" maxWidth="Infinity" onAction="#onIngresar"/>
-    <Label fx:id="lblMensaje" wrapText="true" style="-fx-text-fill: #b3261e;"/>
+    <Label fx:id="lblMensaje" wrapText="true" styleClass="mensaje-error"/>
     <Hyperlink text="¿No tienes cuenta? Crear cuenta" onAction="#onCrearCuenta"/>
 </VBox>
