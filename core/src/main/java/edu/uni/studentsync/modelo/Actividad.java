@@ -15,6 +15,8 @@ public abstract class Actividad {
     private LocalDateTime inicio;
     private LocalDateTime fin;
     private Integer idCategoria;
+    private Integer idRecurrencia;
+    private Integer recordatorioMin;
     private Origen origen = Origen.Manual;
 
     protected Actividad(int idUsuario, String titulo, LocalDateTime inicio, LocalDateTime fin) {
@@ -49,6 +51,17 @@ public abstract class Actividad {
     public LocalDateTime getFin() { return fin; }
     public Integer getIdCategoria() { return idCategoria; }
     public void setIdCategoria(Integer idCategoria) { this.idCategoria = idCategoria; }
+    public Integer getIdRecurrencia() { return idRecurrencia; }
+    public void setIdRecurrencia(Integer idRecurrencia) { this.idRecurrencia = idRecurrencia; }
+    public Integer getRecordatorioMin() { return recordatorioMin; }
+
+    /** Minutos de anticipación del recordatorio (0 a 10080 = una semana), o null sin recordatorio. */
+    public void setRecordatorioMin(Integer recordatorioMin) {
+        if (recordatorioMin != null && (recordatorioMin < 0 || recordatorioMin > 10080)) {
+            throw new IllegalArgumentException("El recordatorio debe estar entre 0 minutos y una semana.");
+        }
+        this.recordatorioMin = recordatorioMin;
+    }
     public Origen getOrigen() { return origen; }
     public void setOrigen(Origen origen) { this.origen = origen; }
 }

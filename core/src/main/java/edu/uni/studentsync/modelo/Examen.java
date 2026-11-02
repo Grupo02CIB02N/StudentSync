@@ -7,6 +7,7 @@ public class Examen extends Actividad {
 
     private final String curso;
     private Integer pesoPorcentaje;
+    private String lugar;
 
     public Examen(int idUsuario, String titulo, String curso, LocalDateTime inicio, LocalDateTime fin) {
         super(idUsuario, titulo, inicio, fin);
@@ -24,4 +25,6 @@ public class Examen extends Actividad {
     public String getCurso() { return curso; }
     public Integer getPesoPorcentaje() { return pesoPorcentaje; }
     public void setPesoPorcentaje(Integer pesoPorcentaje) { this.pesoPorcentaje = pesoPorcentaje; }
+    public String getLugar() { return lugar; }
+    public void setLugar(String lugar) { this.lugar = lugar; }
 }
