@@ -32,6 +32,20 @@ public class BotMain {
 
     private static final Set<String> RESPUESTAS_SI = Set.of("si", "sí", "ok", "dale", "confirmo", "s");
     private static final Set<String> RESPUESTAS_NO = Set.of("no", "cancelar", "n");
+    /** Ejemplos que el parser local entiende sin IA (0 tokens). */
+    private static final String AYUDA = """
+            Estos mensajes los entiendo al instante:
+            • gasto 12.50 almuerzo
+            • g 8 pasaje ayer
+            • gasto 15 taxi el lunes
+            • ingreso 200 propina
+            • tarea leer cap 3 para mañana
+            • tarea informe para el viernes
+            • tarea monografía para el 15/11
+
+            Para lo demás (horarios, exámenes, reuniones) escríbeme con tus palabras,
+            mándame la foto de tu cronograma o una nota de voz.
+            Siempre te muestro lo que entendí y solo registro si respondes "sí".""";
 
     private final TelegramApi telegram = new TelegramApi(Configuracion.obtener("telegram.token"));
     private final ParserLocal parser = new ParserLocal();
@@ -90,7 +104,12 @@ public class BotMain {
             responder(chatId, "¡Hola! Soy el asistente de StudentSync.\n"
                     + "1) En la app ve a Cuenta → Vincular Telegram.\n"
                     + "2) Envíame /vincular CODIGO.\n"
-                    + "Luego puedes escribirme \"gasto 12.50 almuerzo\" o enviarme la foto de tu cronograma.");
+                    + "Luego puedes escribirme \"gasto 12.50 almuerzo\" o enviarme la foto de tu cronograma.\n"
+                    + "Escribe /ayuda para ver más ejemplos.");
+            return;
+        }
+        if (texto.startsWith("/ayuda")) {
+            responder(chatId, AYUDA);
             return;
         }
         if (texto.startsWith("/vincular")) {
