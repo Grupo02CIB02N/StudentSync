@@ -7,6 +7,7 @@ public class Clase extends Actividad {
 
     private String aula;
     private String docente;
+    private String curso; // código del curso, por ejemplo CIB02
 
     public Clase(int idUsuario, String curso, LocalDateTime inicio, LocalDateTime fin, String aula, String docente) {
         super(idUsuario, curso, inicio, fin);
@@ -24,4 +25,6 @@ public class Clase extends Actividad {
 
     public String getAula() { return aula; }
     public String getDocente() { return docente; }
+    public String getCurso() { return curso; }
+    public void setCurso(String curso) { this.curso = curso; }
 }

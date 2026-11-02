@@ -55,20 +55,20 @@ Las clases existentes (`Usuario`, `Categoria`, `Actividad` → `Clase`/`Examen`/
 ### `CategoriaDAO`
 | Firma | Estado | Usado por |
 |---|---|---|
-| `List<Categoria> listar(int idUsuario, Categoria.Ambito ambito)` | ⏳ S1 | I4, I5 (combos) |
-| `int registrar(Categoria c)` | ⏳ S1 | I4, I5 |
-| `List<String> nombres(int idUsuario)` | ⏳ S1 | I5 (contexto de la IA) |
-| `Integer buscarIdPorNombre(int idUsuario, Categoria.Ambito ambito, String nombre)` → `null` si no existe | ⏳ S1 | I2 (bot) |
+| `List<Categoria> listar(int idUsuario, Categoria.Ambito ambito)` | ✅ | I4, I5 (combos) |
+| `int registrar(Categoria c)`: color `null` → `#4A6FA5` | ✅ | I4, I5 |
+| `List<String> nombres(int idUsuario)` | ✅ | I5 (contexto de la IA) |
+| `Integer buscarIdPorNombre(int idUsuario, Categoria.Ambito ambito, String nombre)` → `null` si no existe (sin distinguir mayúsculas) | ✅ | I2 (bot) |
 
 ### `ActividadDAO`
-Lee `tipo` y crea la subclase correcta (`Clase`, `Examen`, `Evento`).
+Lee `tipo` y crea la subclase correcta (`Clase`, `Examen`, `Evento`). Columnas por subclase: `Clase` → `curso` (`setCurso`), `lugar` (aula), `docente`; `Examen` → `curso`, `lugar` (`setLugar`), `pesoPorcentaje`; `Evento` → `lugar`. Todas: `recordatorioMin` e `idRecurrencia` en `Actividad`.
 
 | Firma | Estado | Usado por |
 |---|---|---|
-| `int registrar(Actividad a)` | ⏳ S1 | I4, I2 |
-| `void actualizar(Actividad a)` | ⏳ S1 | I4 |
-| `void eliminar(int idUsuario, int idActividad)` | ⏳ S1 | I4 |
-| `List<Actividad> listarEntre(int idUsuario, LocalDateTime desde, LocalDateTime hasta)`, **incluye las ocurrencias de las recurrentes** | ⏳ S1 (sin recurrencia) / S2 (con recurrencia) | I4 (Horarios), I5 (Resumen) |
+| `int registrar(Actividad a)` | ✅ | I4, I2 |
+| `void actualizar(Actividad a)` | ✅ | I4 |
+| `void eliminar(int idUsuario, int idActividad)` | ✅ | I4 |
+| `List<Actividad> listarEntre(int idUsuario, LocalDateTime desde, LocalDateTime hasta)`, **incluye las ocurrencias de las recurrentes** | ✅ S1 (sin recurrencia) / ⏳ S2 (con recurrencia) | I4 (Horarios), I5 (Resumen) |
 | `int registrarConRecurrencia(Actividad a, Recurrencia r)`, en **transacción** | ⏳ S2 | I4, I2 |
 | `List<Actividad> conRecordatorioEntre(LocalDateTime desde, LocalDateTime hasta)` (todos los usuarios) | ⏳ S3 | I2 (recordatorios) |
 
