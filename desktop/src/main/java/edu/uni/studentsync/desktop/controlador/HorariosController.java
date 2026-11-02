@@ -1,12 +1,10 @@
 package edu.uni.studentsync.desktop.controlador;
 
 import edu.uni.studentsync.datos.ActividadDAO;
-import edu.uni.studentsync.datos.CategoriaDAO;
 import edu.uni.studentsync.datos.RecurrenciaDAO;
 import edu.uni.studentsync.desktop.MainApp;
 import edu.uni.studentsync.desktop.Sesion;
 import edu.uni.studentsync.modelo.Actividad;
-import edu.uni.studentsync.modelo.Categoria;
 import edu.uni.studentsync.modelo.Recurrencia;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -33,10 +31,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.function.Consumer;
 
 /** Controlador de Horarios.fxml: vistas semanal y mensual de actividades (HU-03, HU-04). */
@@ -46,7 +42,6 @@ public class HorariosController {
     private static final int HORA_FIN = 24;
     private static final double ALTO_HORA = 44;
     private static final int MAX_POR_DIA_EN_MES = 3;
-    private static final String COLOR_POR_DEFECTO = "#4A6FA5";
     private static final Locale ES = Locale.of("es", "PE");
     private static final String[] DIAS = {"Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"};
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
@@ -58,7 +53,6 @@ public class HorariosController {
     @FXML private ToggleButton tgSemana;
     @FXML private ToggleButton tgMes;
 
-    private final Map<Integer, String> colores = new HashMap<>();
     /** Día de referencia: la vista semanal muestra su semana y la mensual su mes. */
     private LocalDate referencia = LocalDate.now();
 
@@ -140,8 +134,6 @@ public class HorariosController {
         LocalDate hasta = desde.plusDays(vistaMes() ? 42 : 7);
         int idUsuario = Sesion.getUsuario().getIdUsuario();
         try {
-            colores.clear();
-            new CategoriaDAO().listar(idUsuario, Categoria.Ambito.Actividad).forEach(c -> colores.put(c.getIdCategoria(), c.getColor()));
             List<Actividad> actividades = new ActividadDAO().listarEntre(idUsuario, desde.atStartOfDay(), hasta.atStartOfDay());
             if (vistaMes()) {
                 String mes = referencia.format(DateTimeFormatter.ofPattern("MMMM yyyy", ES));
@@ -284,11 +276,15 @@ public class HorariosController {
 
     // ---------------------------------------------------------------- comunes
 
-    /** Color de la categoría, resumen al pasar el mouse y doble clic para editar. */
+    /** Color de la actividad (propio o automático por curso), resumen al pasar el mouse y doble clic para editar. */
     private void pintar(VBox bloque, Actividad a) {
         bloque.getStyleClass().add("bloque-actividad");
-        // el color viene de la BD, validado por el CHECK de Categoria (#RRGGBB)
-        bloque.setStyle("-fx-background-color: " + colores.getOrDefault(a.getIdCategoria(), COLOR_POR_DEFECTO) + ";");
+        // el color viene del modelo y de la BD, validado como #RRGGBB (CHECK de Actividad)
+        String color = ColoresActividad.colorDe(a);
+        bloque.setStyle("-fx-background-color: " + color + ";");
+        if (ColoresActividad.esClaro(color)) {
+            bloque.getStyleClass().add("bloque-claro"); // texto oscuro sobre colores claros
+        }
         Tooltip.install(bloque, new Tooltip(a.resumen() + (a.esRecurrente() ? "\n(se repite)" : "") + "\nDoble clic para editar"));
         bloque.setOnMouseClicked(e -> {
             if (e.getClickCount() == 2) {

@@ -63,6 +63,7 @@
 }
 .bloque-actividad .label { -fx-text-fill: white; -fx-font-size: 11px; }
 .bloque-titulo { -fx-font-weight: bold; }
+.bloque-claro .label { -fx-text-fill: #1f2328; }
 .celda-mes { -fx-border-color: -color-borde; -fx-border-width: 0 0 1 1; -fx-padding: 4; -fx-cursor: hand; }
 .celda-mes:hover { -fx-background-color: #f2f6fc; }
 
