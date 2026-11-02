@@ -54,7 +54,7 @@ public class LoginController {
     @FXML
     private void onCrearCuenta() {
         try {
-            MainApp.cambiarEscena(txtUsuario.getScene().getWindow(), "Registro.fxml", 420, 520, "StudentSync · Crear cuenta");
+            MainApp.cambiarEscena(txtUsuario.getScene().getWindow(), "Registro.fxml", 900, 560, "StudentSync · Crear cuenta");
         } catch (IOException ex) {
             lblMensaje.setText("Ocurrió un error inesperado.");
             ex.printStackTrace();
@@ -62,6 +62,6 @@ public class LoginController {
     }
 
     private void irAPrincipal() throws IOException {
-        MainApp.cambiarEscena(txtUsuario.getScene().getWindow(), "Principal.fxml", 1100, 700, "StudentSync");
+        MainApp.cambiarEscena(txtUsuario.getScene().getWindow(), "Principal.fxml", 1200, 760, "StudentSync");
     }
 }

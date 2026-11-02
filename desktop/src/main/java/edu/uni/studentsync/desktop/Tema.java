@@ -1,8 +1,10 @@
 package edu.uni.studentsync.desktop;
 
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Window;
 
+import java.util.List;
 import java.util.prefs.Preferences;
 
 /**
@@ -31,9 +33,18 @@ public final class Tema {
 
     /** Agrega o quita la hoja oscura (oscuro.css va encima de estilos.css y solo cambia colores). */
     static void aplicar(Scene escena) {
-        escena.getStylesheets().remove(HOJA_OSCURA);
+        aplicar(escena.getStylesheets());
+    }
+
+    /** Lo mismo para un nodo con hojas propias, como el panel de un diálogo. */
+    static void aplicar(Parent raiz) {
+        aplicar(raiz.getStylesheets());
+    }
+
+    private static void aplicar(List<String> hojas) {
+        hojas.remove(HOJA_OSCURA);
         if (esOscuro()) {
-            escena.getStylesheets().add(HOJA_OSCURA);
+            hojas.add(HOJA_OSCURA);
         }
     }
 }

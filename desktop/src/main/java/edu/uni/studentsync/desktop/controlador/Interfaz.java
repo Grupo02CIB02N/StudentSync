@@ -1,5 +1,6 @@
 package edu.uni.studentsync.desktop.controlador;
 
+import edu.uni.studentsync.desktop.MainApp;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
@@ -22,17 +23,24 @@ final class Interfaz {
 
     /** Pregunta sí/no; devuelve true si el usuario eligió sí. */
     static boolean confirmar(String pregunta) {
-        return new Alert(Alert.AlertType.CONFIRMATION, pregunta, ButtonType.YES, ButtonType.NO)
-                .showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
+        Alert alerta = MainApp.conEstilos(new Alert(Alert.AlertType.CONFIRMATION, pregunta, ButtonType.YES, ButtonType.NO));
+        alerta.setHeaderText(null);
+        return alerta.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
     }
 
     /** Muestra un mensaje genérico al usuario y deja el detalle en la consola. */
     static void error(String mensaje, Exception ex) {
         ex.printStackTrace(); // el detalle va a la consola, no a la pantalla
-        new Alert(Alert.AlertType.ERROR, mensaje).showAndWait();
+        mostrar(Alert.AlertType.ERROR, mensaje);
     }
 
     static void aviso(String mensaje) {
-        new Alert(Alert.AlertType.INFORMATION, mensaje).showAndWait();
+        mostrar(Alert.AlertType.INFORMATION, mensaje);
+    }
+
+    private static void mostrar(Alert.AlertType tipo, String mensaje) {
+        Alert alerta = MainApp.conEstilos(new Alert(tipo, mensaje));
+        alerta.setHeaderText(null);
+        alerta.showAndWait();
     }
 }

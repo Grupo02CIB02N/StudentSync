@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import edu.uni.studentsync.desktop.Iconos?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
@@ -11,36 +12,46 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.HorariosController">
     <fx:define><ToggleGroup fx:id="grupoVista"/></fx:define>
-    <top>
-        <HBox spacing="8" alignment="CENTER_LEFT">
-            <padding><Insets top="16" right="16" bottom="12" left="16"/></padding>
-            <Label text="Horarios" styleClass="titulo"/>
-            <ToggleButton fx:id="tgSemana" text="Semana" selected="true" toggleGroup="$grupoVista" onAction="#onCambiarVista"/>
-            <ToggleButton fx:id="tgMes" text="Mes" toggleGroup="$grupoVista" onAction="#onCambiarVista"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Button text="Hoy" onAction="#onHoy"/>
-            <Button text="◀" onAction="#onAnterior"/>
-            <Label fx:id="lblPeriodo" minWidth="170" alignment="CENTER" styleClass="subtitulo"/>
-            <Button text="▶" onAction="#onSiguiente"/>
-            <Button text="+ Actividad" styleClass="boton-primario" onAction="#onNuevaActividad"/>
-        </HBox>
-    </top>
     <center>
-        <StackPane>
-            <ScrollPane fx:id="scroll" fitToWidth="true">
-                <GridPane fx:id="gridSemana" styleClass="semana"/>
-            </ScrollPane>
-            <GridPane fx:id="gridMes" styleClass="semana" visible="false" managed="false"/>
-        </StackPane>
+        <VBox spacing="16">
+            <padding><Insets top="28" right="24" bottom="20" left="32"/></padding>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <VBox spacing="2">
+                    <Label text="Horarios" styleClass="titulo"/>
+                    <Label text="Doble clic en una actividad para editarla o eliminarla." styleClass="texto-suave"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Actividad" styleClass="boton-primario" onAction="#onNuevaActividad">
+                    <graphic><Iconos fx:factory="mas"/></graphic>
+                </Button>
+            </HBox>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <HBox styleClass="segmentado">
+                    <ToggleButton fx:id="tgSemana" text="Semana" selected="true" toggleGroup="$grupoVista" onAction="#onCambiarVista"/>
+                    <ToggleButton fx:id="tgMes" text="Mes" toggleGroup="$grupoVista" onAction="#onCambiarVista"/>
+                </HBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Hoy" onAction="#onHoy"/>
+                <Button styleClass="boton-icono" onAction="#onAnterior">
+                    <graphic><Iconos fx:factory="anterior"/></graphic>
+                </Button>
+                <Label fx:id="lblPeriodo" minWidth="170" alignment="CENTER" styleClass="subtitulo"/>
+                <Button styleClass="boton-icono" onAction="#onSiguiente">
+                    <graphic><Iconos fx:factory="siguiente"/></graphic>
+                </Button>
+            </HBox>
+            <StackPane styleClass="tarjeta" style="-fx-padding: 8;" VBox.vgrow="ALWAYS">
+                <ScrollPane fx:id="scroll" fitToWidth="true">
+                    <GridPane fx:id="gridSemana" styleClass="semana"/>
+                </ScrollPane>
+                <GridPane fx:id="gridMes" styleClass="semana" visible="false" managed="false"/>
+            </StackPane>
+        </VBox>
     </center>
-    <bottom>
-        <Label text="Doble clic en una actividad para editarla o eliminarla." styleClass="texto-suave">
-            <padding><Insets top="6" right="16" bottom="8" left="16"/></padding>
-        </Label>
-    </bottom>
     <right>
         <fx:include source="Tareas.fxml"/>
     </right>

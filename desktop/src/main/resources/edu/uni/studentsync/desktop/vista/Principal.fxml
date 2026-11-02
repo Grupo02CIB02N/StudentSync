@@ -1,47 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import edu.uni.studentsync.desktop.Iconos?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Menu?>
-<?import javafx.scene.control.MenuBar?>
-<?import javafx.scene.control.MenuItem?>
-<?import javafx.scene.control.SeparatorMenuItem?>
 <?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane fx:id="raiz" xmlns:fx="http://javafx.com/fxml"
             fx:controller="edu.uni.studentsync.desktop.controlador.PrincipalController">
-    <top>
-        <VBox>
-            <MenuBar>
-                <Menu text="Secciones">
-                    <MenuItem text="Resumen" onAction="#onResumen"/>
-                    <MenuItem text="Horarios" onAction="#onHorarios"/>
-                    <MenuItem text="Finanzas" onAction="#onFinanzas"/>
-                </Menu>
-                <Menu text="Cuenta">
-                    <MenuItem text="Vincular Telegram" onAction="#onVincularTelegram"/>
-                    <SeparatorMenuItem/>
-                    <MenuItem text="Cerrar sesión" onAction="#onCerrarSesion"/>
-                    <MenuItem text="Salir" onAction="#onSalir"/>
-                </Menu>
-            </MenuBar>
-            <HBox styleClass="barra-superior" spacing="12" alignment="CENTER_LEFT">
-                <Label text="StudentSync" style="-fx-font-weight: bold;"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <ToggleButton fx:id="tgTemaOscuro" text="Tema oscuro" onAction="#onTemaOscuro"/>
-                <Label fx:id="lblUsuario"/>
-            </HBox>
-        </VBox>
-    </top>
     <left>
-        <VBox prefWidth="160" styleClass="barra-lateral">
-            <Button fx:id="btnResumen" text="Resumen" maxWidth="Infinity" styleClass="boton-nav" onAction="#onResumen"/>
-            <Button fx:id="btnHorarios" text="Horarios" maxWidth="Infinity" styleClass="boton-nav" onAction="#onHorarios"/>
-            <Button fx:id="btnFinanzas" text="Finanzas" maxWidth="Infinity" styleClass="boton-nav" onAction="#onFinanzas"/>
+        <VBox prefWidth="230" styleClass="barra-lateral">
+            <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 0 8 14 8;">
+                <StackPane styleClass="marca-logo"><Label text="S"/></StackPane>
+                <Label text="StudentSync" styleClass="marca-nombre"/>
+            </HBox>
+
+            <Label text="MENÚ" styleClass="seccion-nav"/>
+            <Button fx:id="btnResumen" text="Resumen" maxWidth="Infinity" styleClass="boton-nav" onAction="#onResumen">
+                <graphic><Iconos fx:factory="resumen"/></graphic>
+            </Button>
+            <Button fx:id="btnHorarios" text="Horarios" maxWidth="Infinity" styleClass="boton-nav" onAction="#onHorarios">
+                <graphic><Iconos fx:factory="calendario"/></graphic>
+            </Button>
+            <Button fx:id="btnFinanzas" text="Finanzas" maxWidth="Infinity" styleClass="boton-nav" onAction="#onFinanzas">
+                <graphic><Iconos fx:factory="billetera"/></graphic>
+            </Button>
+
+            <Label text="CUENTA" styleClass="seccion-nav"/>
+            <Button text="Vincular Telegram" maxWidth="Infinity" styleClass="boton-nav" onAction="#onVincularTelegram">
+                <graphic><Iconos fx:factory="enviar"/></graphic>
+            </Button>
+            <ToggleButton fx:id="tgTemaOscuro" text="Tema oscuro" maxWidth="Infinity" styleClass="boton-nav" onAction="#onTemaOscuro">
+                <graphic><Iconos fx:factory="luna"/></graphic>
+            </ToggleButton>
+
+            <Region VBox.vgrow="ALWAYS"/>
+            <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 12 4 0 4;">
+                <Label fx:id="lblAvatar" styleClass="avatar"/>
+                <VBox spacing="1" HBox.hgrow="ALWAYS" minWidth="0">
+                    <Label fx:id="lblUsuario" styleClass="celda-titulo"/>
+                    <Label fx:id="lblCorreo" styleClass="texto-pequeno"/>
+                </VBox>
+                <Button styleClass="boton-icono" onAction="#onCerrarSesion">
+                    <tooltip><Tooltip text="Cerrar sesión"/></tooltip>
+                    <graphic><Iconos fx:factory="salir"/></graphic>
+                </Button>
+            </HBox>
         </VBox>
     </left>
 </BorderPane>

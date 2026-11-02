@@ -7,7 +7,6 @@ import edu.uni.studentsync.desktop.Tema;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
@@ -22,6 +21,8 @@ public class PrincipalController {
 
     @FXML private BorderPane raiz;
     @FXML private Label lblUsuario;
+    @FXML private Label lblCorreo;
+    @FXML private Label lblAvatar;
     @FXML private Button btnResumen;
     @FXML private Button btnHorarios;
     @FXML private Button btnFinanzas;
@@ -31,7 +32,9 @@ public class PrincipalController {
 
     @FXML
     private void initialize() {
-        lblUsuario.setText("Hola, " + Sesion.getUsuario().getNombres());
+        lblUsuario.setText(Sesion.getUsuario().getNombres());
+        lblCorreo.setText(Sesion.getUsuario().getEmail());
+        lblAvatar.setText(iniciales(Sesion.getUsuario().getNombres()));
         tgTemaOscuro.setSelected(Tema.esOscuro());
         botones = Map.of("Resumen.fxml", btnResumen, "Horarios.fxml", btnHorarios, "Finanzas.fxml", btnFinanzas);
         mostrar("Resumen.fxml");
@@ -51,11 +54,9 @@ public class PrincipalController {
             MainApp.abrirDialogo(raiz.getScene().getWindow(), "VincularTelegram.fxml", "Vincular Telegram",
                     (VincularTelegramController c) -> c.preparar(codigo));
         } catch (SQLException ex) {
-            error("No se pudo generar el código. Intente nuevamente.");
-            ex.printStackTrace();
+            Interfaz.error("No se pudo generar el código. Intente nuevamente.", ex);
         } catch (IOException ex) {
-            error("No se pudo abrir la ventana.");
-            ex.printStackTrace();
+            Interfaz.error("No se pudo abrir la ventana.", ex);
         }
     }
 
@@ -70,8 +71,6 @@ public class PrincipalController {
         }
     }
 
-    @FXML private void onSalir() { Platform.exit(); }
-
     /** Carga una vista dentro del área central sin cambiar de ventana y marca su botón. */
     public void mostrar(String vista) {
         try {
@@ -83,12 +82,18 @@ public class PrincipalController {
                 }
             });
         } catch (IOException ex) {
-            error("No se pudo abrir la sección.");
-            ex.printStackTrace();
+            Interfaz.error("No se pudo abrir la sección.", ex);
         }
     }
 
-    private void error(String mensaje) {
-        new Alert(Alert.AlertType.ERROR, mensaje).showAndWait();
+    /** Iniciales para el avatar: "Estudiante Demo" → "ED". */
+    static String iniciales(String nombres) {
+        StringBuilder sb = new StringBuilder();
+        for (String palabra : nombres.trim().split("\\s+")) {
+            if (!palabra.isEmpty() && sb.length() < 2) {
+                sb.append(Character.toUpperCase(palabra.charAt(0)));
+            }
+        }
+        return sb.toString();
     }
 }

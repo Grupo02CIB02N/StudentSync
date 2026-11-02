@@ -4,7 +4,6 @@ import edu.uni.studentsync.datos.UsuarioDAO;
 import edu.uni.studentsync.desktop.MainApp;
 import edu.uni.studentsync.modelo.Usuario;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -43,7 +42,7 @@ public class RegistroController {
                 return;
             }
             usuarioDAO.registrar(usuario, nombres, email, clave);
-            new Alert(Alert.AlertType.INFORMATION, "Cuenta creada. Ya puede iniciar sesión.").showAndWait();
+            Interfaz.aviso("Cuenta creada. Ya puede iniciar sesión.");
             onVolver();
         } catch (SQLException ex) {
             lblMensaje.setText("No se pudo conectar a la base de datos.");
