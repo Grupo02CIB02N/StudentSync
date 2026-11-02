@@ -1,0 +1,70 @@
+package edu.uni.studentsync.datos;
+
+import edu.uni.studentsync.modelo.Actividad;
+import edu.uni.studentsync.modelo.Clase;
+import edu.uni.studentsync.modelo.Evento;
+import edu.uni.studentsync.modelo.Examen;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Pruebas de integración de ActividadDAO (requieren SQL Server; ver PruebaIntegracionBD). CP-01. */
+class ActividadDAOTest extends PruebaIntegracionBD {
+
+    private static final LocalDateTime LUNES = LocalDateTime.of(2030, 3, 4, 0, 0);
+
+    private final ActividadDAO dao = new ActividadDAO();
+    private int idUsuario;
+
+    @BeforeEach
+    void crearUsuario() throws SQLException {
+        idUsuario = new UsuarioDAO().registrar("prueba_act", "Prueba", "prueba.act@uni.pe", "clave123".toCharArray());
+    }
+
+    @Test
+    void registraYLeeCadaSubclaseConSusDatos() throws SQLException {
+        Clase clase = new Clase(idUsuario, "Ingeniería de Software", LUNES.plusHours(8), LUNES.plusHours(10), "R1-201", "Ing. Dávila");
+        clase.setCurso("CIB02");
+        clase.setRecordatorioMin(30);
+        Examen examen = new Examen(idUsuario, "Parcial", "CB102", LUNES.plusDays(2).plusHours(8), LUNES.plusDays(2).plusHours(10));
+        examen.setPesoPorcentaje(30);
+        dao.registrar(clase);
+        dao.registrar(examen);
+        dao.registrar(new Evento(idUsuario, "Reunión", LUNES.plusDays(4).plusHours(18), LUNES.plusDays(4).plusHours(19), "Biblioteca"));
+
+        List<Actividad> semana = dao.listarEntre(idUsuario, LUNES, LUNES.plusDays(7));
+
+        assertEquals(3, semana.size());
+        Clase leida = assertInstanceOf(Clase.class, semana.get(0));
+        assertEquals("CIB02", leida.getCurso());
+        assertEquals("R1-201", leida.getAula());
+        assertEquals(30, leida.getRecordatorioMin());
+        assertEquals(30, assertInstanceOf(Examen.class, semana.get(1)).getPesoPorcentaje());
+        assertEquals("Biblioteca", assertInstanceOf(Evento.class, semana.get(2)).getLugar());
+    }
+
+    @Test
+    void actualizarYEliminarSoloAfectanAlDueno() throws SQLException {
+        Evento evento = new Evento(idUsuario, "Reunión", LUNES.plusHours(9), LUNES.plusHours(10), null);
+        int id = dao.registrar(evento);
+
+        Evento cambiado = new Evento(idUsuario, "Reunión de grupo", LUNES.plusHours(11), LUNES.plusHours(12), "Sala 3");
+        cambiado.setIdActividad(id);
+        dao.actualizar(cambiado);
+        dao.eliminar(idUsuario + 1, id); // otro usuario: no debe borrar nada
+
+        Actividad leida = dao.listarEntre(idUsuario, LUNES, LUNES.plusDays(1)).get(0);
+        assertEquals("Reunión de grupo", leida.getTitulo());
+        assertEquals(LUNES.plusHours(11), leida.getInicio());
+
+        dao.eliminar(idUsuario, id);
+        assertTrue(dao.listarEntre(idUsuario, LUNES, LUNES.plusDays(1)).isEmpty());
+    }
+}
