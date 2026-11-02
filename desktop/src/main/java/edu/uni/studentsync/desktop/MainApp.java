@@ -38,9 +38,15 @@ public class MainApp extends Application {
             throws IOException {
         Parent raiz = FXMLLoader.load(MainApp.class.getResource(RUTA_VISTAS + vista));
         Stage stage = (Stage) ventana;
-        stage.setScene(new Scene(raiz, ancho, alto));
+        stage.setScene(conEstilos(new Scene(raiz, ancho, alto)));
         stage.setTitle(titulo);
         stage.centerOnScreen();
+    }
+
+    /** Aplica la hoja de estilos común (estilos.css) a la escena. */
+    private static Scene conEstilos(Scene escena) {
+        escena.getStylesheets().add(MainApp.class.getResource(RUTA_VISTAS + "estilos.css").toExternalForm());
+        return escena;
     }
 
     /**
@@ -56,7 +62,7 @@ public class MainApp extends Application {
         dialogo.initOwner(duenio);
         dialogo.initModality(Modality.WINDOW_MODAL);
         dialogo.setTitle(titulo);
-        dialogo.setScene(new Scene(raiz));
+        dialogo.setScene(conEstilos(new Scene(raiz)));
         dialogo.setResizable(false);
         dialogo.showAndWait();
         return controlador;

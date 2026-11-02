@@ -1,0 +1,67 @@
+/* StudentSync · hoja de estilos común (se aplica a todas las vistas desde MainApp).
+   Las vistas usan estas clases y no redefinen colores. */
+
+.root {
+    -color-primario: #4A6FA5;
+    -color-primario-oscuro: #35527d;
+    -color-fondo: #f6f7fb;
+    -color-superficie: #ffffff;
+    -color-borde: #dde2ea;
+    -color-texto-suave: #5b6472;
+    -color-exito: #1b6e3a;
+    -color-error: #b3261e;
+    -fx-font-family: "Segoe UI", "System";
+    -fx-font-size: 13px;
+    -fx-background-color: -color-fondo;
+}
+
+/* ---------- Textos ---------- */
+.titulo { -fx-font-size: 20px; -fx-font-weight: bold; }
+.subtitulo { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -color-texto-suave; }
+.texto-suave { -fx-text-fill: -color-texto-suave; }
+.mensaje-error { -fx-text-fill: -color-error; }
+.monto-positivo { -fx-text-fill: -color-exito; -fx-font-size: 20px; -fx-font-weight: bold; }
+.monto-negativo { -fx-text-fill: -color-error; -fx-font-size: 20px; -fx-font-weight: bold; }
+
+/* ---------- Botones ---------- */
+.button { -fx-background-radius: 6; -fx-cursor: hand; }
+.boton-primario { -fx-background-color: -color-primario; -fx-text-fill: white; -fx-font-weight: bold; }
+.boton-primario:hover { -fx-background-color: -color-primario-oscuro; }
+
+/* ---------- Tarjetas ---------- */
+.tarjeta {
+    -fx-background-color: -color-superficie;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-borde;
+    -fx-border-radius: 8;
+    -fx-padding: 12 16;
+    -fx-spacing: 4;
+}
+
+/* ---------- Principal: barra lateral ---------- */
+.barra-lateral { -fx-background-color: #e8ecf2; -fx-padding: 16 8; -fx-spacing: 4; }
+.barra-superior { -fx-background-color: #f2f4f7; -fx-padding: 8 16; }
+.boton-nav { -fx-background-color: transparent; -fx-alignment: center-left; -fx-padding: 8 12; }
+.boton-nav:hover { -fx-background-color: #d6dde8; }
+.boton-nav-activo { -fx-background-color: -color-primario; -fx-text-fill: white; -fx-font-weight: bold; }
+.boton-nav-activo:hover { -fx-background-color: -color-primario-oscuro; }
+
+/* ---------- Horarios: vista semanal ---------- */
+.semana { -fx-background-color: -color-superficie; }
+.dia-cabecera { -fx-font-weight: bold; -fx-alignment: center; -fx-padding: 6 0; }
+.dia-hoy { -fx-text-fill: -color-primario; -fx-underline: true; }
+.columna-dia { -fx-border-color: transparent transparent transparent -color-borde; }
+.columna-dia-hoy { -fx-background-color: #eef3fb; }
+.hora { -fx-text-fill: -color-texto-suave; -fx-font-size: 11px; }
+.linea-hora { -fx-stroke: #eceff4; }
+.bloque-actividad {
+    -fx-background-radius: 6;
+    -fx-padding: 3 6;
+    -fx-cursor: hand;
+}
+.bloque-actividad .label { -fx-text-fill: white; -fx-font-size: 11px; }
+.bloque-titulo { -fx-font-weight: bold; }
+
+/* ---------- Tareas ---------- */
+.panel-tareas { -fx-background-color: -color-superficie; -fx-padding: 12; -fx-spacing: 8; -fx-border-color: -color-borde; -fx-border-width: 0 0 0 1; }
+.tarea-vencida { -fx-text-fill: -color-error; }
