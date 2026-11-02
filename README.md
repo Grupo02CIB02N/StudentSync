@@ -45,7 +45,6 @@ StudentSync/
 ├── bot/         edu.uni.studentsync.bot.{telegram, ia, interpretacion}
 ├── database/    scripts T-SQL
 ├── db-backup/   backup .bak de la base de datos
-├── docs/        documentación del proyecto, pruebas y trabajo del equipo
 ├── config.example.properties   ← plantilla de configuración
 ├── RESTRICCIONES.md            ← condiciones técnicas del curso
 └── CHANGELOG.md                ← historial de cambios por sprint
@@ -68,7 +67,6 @@ StudentSync/
 ## Puesta en marcha
 
 **Requisitos:** JDK 21, IntelliJ IDEA 2025.3.6.1, SQL Server 2025 + SSMS y Git. Maven viene incluido (`mvnw`).
-Guía paso a paso del entorno: [`docs/INSTALACION.md`](docs/INSTALACION.md).
 
 1. **Clonar**
    ```bash
@@ -110,7 +108,6 @@ mvnw test
 100 pruebas automáticas (JUnit 5): unitarias del modelo, del bot y de la interfaz, e integración de los DAO.
 Las de integración necesitan SQL Server con los scripts ejecutados; sin base de datos (por ejemplo, en la integración continua) se omiten solas.
 Cada prueba de BD se ejecuta dentro de una transacción que se deshace al terminar, así que no deja datos.
-Casos de prueba documentados (funcionales, transacciones y requisitos no funcionales): [`docs/pruebas/casos-de-prueba.md`](docs/pruebas/casos-de-prueba.md).
 
 ## Backup de la base de datos
 
@@ -147,15 +144,9 @@ Desarrollado con **IntelliJ IDEA 2025.3.6.1** y **JDK 21.0.12**.
 | I4 | *(por completar)* | Desarrollador | JavaFX: Login, Registro y Horarios |
 | I5 | *(por completar)* | Desarrollador | JavaFX: Finanzas y Resumen, IA (Gemini) |
 
-Tareas y criterios de aceptación de cada integrante: [`docs/equipo/`](docs/equipo/) (fichas `I1.md` … `I5.md`, contratos entre módulos y bitácoras técnicas en `notas/`).
-
 ## Documentación
 
 | Documento | Contenido |
 |---|---|
 | [`RESTRICCIONES.md`](RESTRICCIONES.md) | Condiciones técnicas del curso y reglas del código |
-| [`docs/PROYECTO.md`](docs/PROYECTO.md) | Visión, requisitos, arquitectura y sprints |
-| [`docs/INSTALACION.md`](docs/INSTALACION.md) | Instalación del entorno |
-| [`docs/ENTREGA_S15.md`](docs/ENTREGA_S15.md) | Plan de la entrega final |
-| [`docs/pruebas/casos-de-prueba.md`](docs/pruebas/casos-de-prueba.md) | Casos de prueba y resultados |
 | [`CHANGELOG.md`](CHANGELOG.md) | Cambios por sprint |
