@@ -94,9 +94,9 @@
 25. [ ] (Opcional, como práctica) Restaurar `CB02N.bak`: clic derecho en *Databases → Restore Database → Device* → elegir el archivo → *Files* → marcar *Relocate all files to folder*.
 
 ## 10. Proyecto StudentSync
-26. [ ] Clonar el repositorio (después de que Kevin lo cree y te invite):
+26. [ ] Clonar el repositorio (público en GitHub):
    ```
-   git clone https://github.com/kevinjunhc/StudentSync.git
+   git clone https://github.com/Grupo02CIB02N/StudentSync.git
    ```
 27. [ ] En SSMS, abrir y ejecutar `database/01_ddl.sql` y luego `database/02_datos.sql`. Verificar que `sys.tables` muestre las 11 tablas.
 28. [ ] Copiar `config.example.properties` como `config.properties` y completar `db.clave`.
