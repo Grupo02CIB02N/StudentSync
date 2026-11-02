@@ -41,13 +41,13 @@ public class PrincipalController {
     private void onVincularTelegram() {
         try {
             String codigo = new VinculoTelegramDAO().generarCodigo(Sesion.getUsuario().getIdUsuario());
-            Alert alerta = new Alert(Alert.AlertType.INFORMATION);
-            alerta.setTitle("Vincular Telegram");
-            alerta.setHeaderText("Envía este mensaje al bot de StudentSync:");
-            alerta.setContentText("/vincular " + codigo + "\n\nEl código vence en 10 minutos.");
-            alerta.showAndWait();
+            MainApp.abrirDialogo(raiz.getScene().getWindow(), "VincularTelegram.fxml", "Vincular Telegram",
+                    (VincularTelegramController c) -> c.preparar(codigo));
         } catch (SQLException ex) {
             error("No se pudo generar el código. Intente nuevamente.");
+            ex.printStackTrace();
+        } catch (IOException ex) {
+            error("No se pudo abrir la ventana.");
             ex.printStackTrace();
         }
     }

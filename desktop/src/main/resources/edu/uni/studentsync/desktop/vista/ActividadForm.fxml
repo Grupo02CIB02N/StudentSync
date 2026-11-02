@@ -8,6 +8,7 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.ActividadFormController"
@@ -51,6 +52,8 @@
 
     <Label fx:id="lblMensaje" wrapText="true" styleClass="mensaje-error"/>
     <HBox spacing="8" alignment="CENTER_RIGHT">
+        <Button fx:id="btnEliminar" text="Eliminar" visible="false" managed="false" styleClass="boton-peligro" onAction="#onEliminar"/>
+        <Region HBox.hgrow="ALWAYS"/>
         <Button text="Cancelar" cancelButton="true" onAction="#onCancelar"/>
         <Button text="Guardar" defaultButton="true" styleClass="boton-primario" onAction="#onGuardar"/>
     </HBox>

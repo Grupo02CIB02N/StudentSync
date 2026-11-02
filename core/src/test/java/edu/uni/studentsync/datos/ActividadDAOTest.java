@@ -71,6 +71,36 @@ class ActividadDAOTest extends PruebaIntegracionBD {
     }
 
     @Test
+    void editarLaSerieCambiaSusDiasYQuitarLaRepeticionBorraElPatron() throws SQLException {
+        Clase clase = new Clase(idUsuario, "Química", LUNES.plusHours(8), LUNES.plusHours(10), null, null);
+        int id = dao.registrarConRecurrencia(clase, Recurrencia.semanal(Set.of(DayOfWeek.MONDAY), LUNES.toLocalDate().plusWeeks(3)));
+        int patronAnterior = clase.getIdRecurrencia();
+
+        Clase editada = new Clase(idUsuario, "Química General", LUNES.plusHours(9), LUNES.plusHours(11), null, null);
+        editada.setIdActividad(id);
+        dao.actualizarConRecurrencia(editada, Recurrencia.semanal(Set.of(DayOfWeek.MONDAY, DayOfWeek.FRIDAY),
+                LUNES.toLocalDate().plusWeeks(3)));
+        List<Actividad> semana = dao.listarEntre(idUsuario, LUNES, LUNES.plusWeeks(1));
+        assertEquals(2, semana.size(), "lunes y viernes");
+        assertEquals("Química General", semana.get(1).getTitulo());
+        assertEquals(9, semana.get(1).getInicio().getHour());
+        assertEquals(0, contarRecurrencia(patronAnterior), "el patrón anterior se borró");
+
+        dao.actualizarConRecurrencia(editada, null);
+        assertEquals(1, dao.listarEntre(idUsuario, LUNES, LUNES.plusWeeks(4)).size(), "ya no se repite");
+    }
+
+    private int contarRecurrencia(int idRecurrencia) throws SQLException {
+        try (var ps = con.prepareStatement("SELECT COUNT(*) FROM Recurrencia WHERE idRecurrencia = ?")) {
+            ps.setInt(1, idRecurrencia);
+            try (var rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    @Test
     void conRecordatorioEntreDevuelveLaOcurrenciaCuyoAvisoCaeEnElMinuto() throws SQLException {
         Clase clase = new Clase(idUsuario, "Física", LUNES.plusHours(10), LUNES.plusHours(12), null, null);
         clase.setRecordatorioMin(30);

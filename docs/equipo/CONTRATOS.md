@@ -69,6 +69,7 @@ Lee `tipo` y crea la subclase correcta (`Clase`, `Examen`, `Evento`). Columnas p
 | `void actualizar(Actividad a)` | ✅ | I4 |
 | `void eliminar(int idUsuario, int idActividad)`: en transacción, borra también la `Recurrencia` si ya no se usa | ✅ | I4 |
 | `Actividad buscar(int idUsuario, int idActividad)`: la fila guardada (para una serie, la primera ocurrencia) o `null` | ✅ | I4 (editar) |
+| `void actualizarConRecurrencia(Actividad a, Recurrencia r)`: edita la serie en transacción (`r = null` quita la repetición) | ✅ | I4 (editar) |
 | `List<Actividad> listarEntre(int idUsuario, LocalDateTime desde, LocalDateTime hasta)`, **incluye las ocurrencias de las recurrentes** | ✅ (cada ocurrencia conserva el id de la serie) | I4 (Horarios), I5 (Resumen) |
 | `int registrarConRecurrencia(Actividad a, Recurrencia r)`, en **transacción** | ✅ | I4, I2 |
 | `List<Actividad> conRecordatorioEntre(LocalDateTime desde, LocalDateTime hasta)` (todos los usuarios): ocurrencias cuyo aviso (`inicio − recordatorioMin`) cae en el rango | ✅ | I2 (recordatorios) |
