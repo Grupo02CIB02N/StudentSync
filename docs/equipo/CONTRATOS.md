@@ -67,27 +67,30 @@ Lee `tipo` y crea la subclase correcta (`Clase`, `Examen`, `Evento`). Columnas p
 |---|---|---|
 | `int registrar(Actividad a)` | ✅ | I4, I2 |
 | `void actualizar(Actividad a)` | ✅ | I4 |
-| `void eliminar(int idUsuario, int idActividad)` | ✅ | I4 |
-| `List<Actividad> listarEntre(int idUsuario, LocalDateTime desde, LocalDateTime hasta)`, **incluye las ocurrencias de las recurrentes** | ✅ S1 (sin recurrencia) / ⏳ S2 (con recurrencia) | I4 (Horarios), I5 (Resumen) |
-| `int registrarConRecurrencia(Actividad a, Recurrencia r)`, en **transacción** | ⏳ S2 | I4, I2 |
+| `void eliminar(int idUsuario, int idActividad)`: en transacción, borra también la `Recurrencia` si ya no se usa | ✅ | I4 |
+| `Actividad buscar(int idUsuario, int idActividad)`: la fila guardada (para una serie, la primera ocurrencia) o `null` | ✅ | I4 (editar) |
+| `List<Actividad> listarEntre(int idUsuario, LocalDateTime desde, LocalDateTime hasta)`, **incluye las ocurrencias de las recurrentes** | ✅ (cada ocurrencia conserva el id de la serie) | I4 (Horarios), I5 (Resumen) |
+| `int registrarConRecurrencia(Actividad a, Recurrencia r)`, en **transacción** | ✅ | I4, I2 |
 | `List<Actividad> conRecordatorioEntre(LocalDateTime desde, LocalDateTime hasta)` (todos los usuarios) | ⏳ S3 | I2 (recordatorios) |
 
 ### `TareaDAO` + modelo `Tarea`
+Modelo: `new Tarea(idUsuario, titulo, fechaLimite)` (`fechaLimite` puede ser `null`), `estaVencida(ahora)`. Recurrencia: `Recurrencia.semanal(Set<DayOfWeek>, fechaFin)` o `new Recurrencia(Frecuencia, intervalo, diasSemana, fechaFin)`; `fechasEntre(inicioSerie, desde, hasta)`. `RecurrenciaDAO.buscarPorActividad(idUsuario, idActividad)` para el formulario de edición.
+
 | Firma | Estado | Usado por |
 |---|---|---|
-| `int registrar(Tarea t)` | ⏳ S2 | I4, I2 |
-| `List<Tarea> listarPendientes(int idUsuario)` | ⏳ S2 | I4 |
-| `void marcarCompletada(int idUsuario, int idTarea, boolean completada)` | ⏳ S2 | I4 |
-| `void eliminar(int idUsuario, int idTarea)` | ⏳ S2 | I4 |
-| `List<Tarea> listarVencidas(int idUsuario)` | ⏳ S2 | I5 (Resumen) |
+| `int registrar(Tarea t)` | ✅ | I4, I2 |
+| `List<Tarea> listarPendientes(int idUsuario)`: con fecha primero, la más próxima arriba | ✅ | I4 |
+| `void marcarCompletada(int idUsuario, int idTarea, boolean completada)` | ✅ | I4 |
+| `void eliminar(int idUsuario, int idTarea)` | ✅ | I4 |
+| `List<Tarea> listarVencidas(int idUsuario)` | ✅ | I5 (Resumen) |
 
 ### `MovimientoDAO`
 | Firma | Estado | Usado por |
 |---|---|---|
 | `int registrar(Movimiento m)` | ✅ | I2, I5 |
 | `BigDecimal balanceDelMes(int idUsuario, YearMonth mes)` | ✅ | I5 |
-| `List<Movimiento> listarDelMes(int idUsuario, YearMonth mes)` | ⏳ S2 | I5 |
-| `void eliminar(int idUsuario, int idMovimiento)` | ⏳ S2 | I5 |
+| `List<Movimiento> listarDelMes(int idUsuario, YearMonth mes)`: del más reciente al más antiguo | ✅ | I5 |
+| `void eliminar(int idUsuario, int idMovimiento)` | ✅ | I5 |
 | `Map<String, BigDecimal> gastoPorCategoria(int idUsuario, YearMonth mes)` | ⏳ S3 | I5 (gráfico) |
 
 ### `GastoFijoDAO`, `DeudaDAO`, `PresupuestoDAO` + modelos
