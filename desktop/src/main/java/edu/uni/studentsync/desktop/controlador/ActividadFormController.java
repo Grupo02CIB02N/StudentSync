@@ -12,12 +12,14 @@ import edu.uni.studentsync.modelo.Recurrencia;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ColorPicker;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
 import java.sql.SQLException;
@@ -61,6 +63,8 @@ public class ActividadFormController {
     @FXML private TextField txtFin;
     @FXML private ComboBox<Categoria> cbCategoria;
     @FXML private ComboBox<String> cbRecordatorio;
+    @FXML private CheckBox chkColorAuto;
+    @FXML private ColorPicker cpColor;
     @FXML private CheckBox chkRepetir;
     @FXML private VBox panelRepetir;
     @FXML private HBox boxDias;
@@ -79,6 +83,8 @@ public class ActividadFormController {
         cbTipo.valueProperty().addListener((obs, antes, tipo) -> mostrarCamposDe(tipo));
         cbRecordatorio.getItems().setAll(RECORDATORIOS.keySet());
         cbRecordatorio.setValue("30 minutos antes");
+        cpColor.disableProperty().bind(chkColorAuto.selectedProperty());
+        cpColor.setValue(Color.web(ColoresActividad.PALETA[0]));
         for (int i = 0; i < 7; i++) {
             casillasDias[i] = new CheckBox(LETRAS_DIAS[i]);
             boxDias.getChildren().add(casillasDias[i]);
@@ -130,6 +136,8 @@ public class ActividadFormController {
                 cbRecordatorio.setValue(texto);
             }
         });
+        chkColorAuto.setSelected(original.getColor() == null);
+        cpColor.setValue(Color.web(ColoresActividad.colorDe(original))); // punto de partida si lo cambia
         if (recurrencia != null) {
             chkRepetir.setSelected(true);
             panelRepetir.setDisable(false);
@@ -222,6 +230,7 @@ public class ActividadFormController {
         };
         a.setIdCategoria(cbCategoria.getValue() == null ? null : cbCategoria.getValue().getIdCategoria());
         a.setRecordatorioMin(RECORDATORIOS.get(cbRecordatorio.getValue()));
+        a.setColor(chkColorAuto.isSelected() || cpColor.getValue() == null ? null : ColoresActividad.aHex(cpColor.getValue()));
         return a;
     }
 

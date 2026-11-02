@@ -83,8 +83,11 @@ CREATE TABLE Actividad (
     fin              DATETIME2(0)  NOT NULL,
     recordatorioMin  SMALLINT      NULL CHECK (recordatorioMin BETWEEN 0 AND 10080),
     origen           VARCHAR(6)    NOT NULL DEFAULT 'Manual' CHECK (origen IN ('Manual','Bot')),
+    color            CHAR(7)       NULL       -- color en Horarios; NULL = automático por curso
+                     CONSTRAINT CK_Actividad_Color
+                     CHECK (color LIKE '#[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]'),
     fechaRegistro    DATETIME2(0)  NOT NULL DEFAULT SYSDATETIME(),
-    CONSTRAINT FK_Actividad_Usuario     FOREIGN KEY (idUsuario)     REFERENCES Usuario(idUsuario),
+    CONSTRAINT FK_Actividad_Usuario    FOREIGN KEY (idUsuario)     REFERENCES Usuario(idUsuario),
     CONSTRAINT FK_Actividad_Categoria   FOREIGN KEY (idCategoria)   REFERENCES Categoria(idCategoria),
     CONSTRAINT FK_Actividad_Recurrencia FOREIGN KEY (idRecurrencia) REFERENCES Recurrencia(idRecurrencia),
     CONSTRAINT CK_Actividad_Horario     CHECK (fin > inicio)

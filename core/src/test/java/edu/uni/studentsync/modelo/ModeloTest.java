@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** Reglas de negocio del modelo: CP-02 (fin ≤ inicio) y CP-04 (monto ≤ 0). */
@@ -17,6 +18,18 @@ class ModeloTest {
         LocalDateTime inicio = LocalDateTime.of(2026, 11, 5, 10, 0);
         assertThrows(IllegalArgumentException.class,
                 () -> new Examen(1, "Parcial", "Cálculo", inicio, inicio.minusHours(1)));
+    }
+
+    @Test
+    void elColorDeLaActividadDebeSerRRGGBB() {
+        LocalDateTime inicio = LocalDateTime.of(2026, 11, 5, 10, 0);
+        Examen e = new Examen(1, "Parcial", "Cálculo", inicio, inicio.plusHours(2));
+        e.setColor("#2e9e6b");
+        assertEquals("#2E9E6B", e.getColor());
+        assertThrows(IllegalArgumentException.class, () -> e.setColor("verde"));
+        assertThrows(IllegalArgumentException.class, () -> e.setColor("#12345"));
+        e.setColor(null);
+        assertNull(e.getColor());
     }
 
     @Test

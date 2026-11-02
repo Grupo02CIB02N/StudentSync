@@ -55,6 +55,22 @@ class ActividadDAOTest extends PruebaIntegracionBD {
     }
 
     @Test
+    void elColorPropioSeGuardaSeEditaYLoHeredanLasOcurrencias() throws SQLException {
+        Clase clase = new Clase(idUsuario, "Software", LUNES.plusHours(8), LUNES.plusHours(10), null, null);
+        clase.setColor("#c2185b");
+        int id = dao.registrarConRecurrencia(clase, Recurrencia.semanal(Set.of(DayOfWeek.MONDAY), LUNES.toLocalDate().plusWeeks(3)));
+
+        List<Actividad> ocurrencias = dao.listarEntre(idUsuario, LUNES, LUNES.plusWeeks(3));
+        assertEquals(3, ocurrencias.size());
+        assertTrue(ocurrencias.stream().allMatch(a -> "#C2185B".equals(a.getColor())), "toda la serie con el mismo color");
+
+        Actividad guardada = dao.buscar(idUsuario, id);
+        guardada.setColor(null); // vuelve al color automático
+        dao.actualizar(guardada);
+        assertNull(dao.buscar(idUsuario, id).getColor());
+    }
+
+    @Test
     void claseLunesYMiercolesPorOchoSemanasApareceEnDieciseisFechas() throws SQLException {
         Clase clase = new Clase(idUsuario, "Software", LUNES.plusHours(8), LUNES.plusHours(10), "R1-201", null);
         Recurrencia r = Recurrencia.semanal(Set.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY), LUNES.toLocalDate().plusWeeks(8).minusDays(1));
