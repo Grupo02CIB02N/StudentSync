@@ -10,6 +10,7 @@ import edu.uni.studentsync.modelo.Evento;
 import edu.uni.studentsync.modelo.Examen;
 import edu.uni.studentsync.modelo.Recurrencia;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
@@ -28,6 +29,7 @@ import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /** Controlador de ActividadForm.fxml: registra una clase, examen o evento, con repetición semanal opcional (HU-03, HU-04). */
@@ -65,8 +67,11 @@ public class ActividadFormController {
     @FXML private DatePicker dpRepetirHasta;
     @FXML private Label lblMensaje;
 
+    @FXML private Button btnEliminar;
+
     private final CheckBox[] casillasDias = new CheckBox[7];
     private boolean guardado;
+    private Actividad editando; // null si es una actividad nueva
 
     @FXML
     private void initialize() {
@@ -94,25 +99,90 @@ public class ActividadFormController {
         }
     }
 
+    /**
+     * Prepara el formulario para editar una actividad guardada (para una serie, su primera
+     * ocurrencia y su patrón; los cambios se aplican a toda la serie).
+     */
+    public void prepararEdicion(Actividad original, Recurrencia recurrencia) {
+        preparar(original.getInicio().toLocalDate());
+        editando = original;
+        lblTitulo.setText(original.esRecurrente() ? "Editar actividad (toda la serie)" : "Editar actividad");
+        btnEliminar.setVisible(true);
+        btnEliminar.setManaged(true);
+        cbTipo.setValue(original.getTipo());
+        txtTitulo.setText(original.getTitulo());
+        txtInicio.setText(original.getInicio().toLocalTime().toString());
+        txtFin.setText(original.getFin().toLocalTime().toString());
+        switch (original) {
+            case Clase c -> { txtCurso.setText(c.getCurso()); txtLugar.setText(c.getAula()); txtDocente.setText(c.getDocente()); }
+            case Examen e -> {
+                txtCurso.setText(e.getCurso());
+                txtLugar.setText(e.getLugar());
+                txtPeso.setText(e.getPesoPorcentaje() == null ? "" : e.getPesoPorcentaje().toString());
+            }
+            case Evento ev -> txtLugar.setText(ev.getLugar());
+            default -> { }
+        }
+        cbCategoria.getItems().stream().filter(c -> Integer.valueOf(c.getIdCategoria()).equals(original.getIdCategoria()))
+                .findFirst().ifPresent(cbCategoria::setValue);
+        RECORDATORIOS.forEach((texto, minutos) -> {
+            if (Objects.equals(minutos, original.getRecordatorioMin())) {
+                cbRecordatorio.setValue(texto);
+            }
+        });
+        if (recurrencia != null) {
+            chkRepetir.setSelected(true);
+            panelRepetir.setDisable(false);
+            for (int i = 0; i < 7; i++) {
+                casillasDias[i].setSelected(recurrencia.getDias().contains(DayOfWeek.of(i + 1)));
+            }
+            dpRepetirHasta.setValue(recurrencia.getFechaFin());
+        }
+    }
+
     public boolean isGuardado() { return guardado; }
 
     @FXML
     private void onRepetir() { panelRepetir.setDisable(!chkRepetir.isSelected()); }
 
     @FXML
+    private void onEliminar() {
+        String que = editando.esRecurrente() ? "todas las fechas de \"" + editando.getTitulo() + "\"" : "\"" + editando.getTitulo() + "\"";
+        if (!Interfaz.confirmar("¿Eliminar " + que + "?")) {
+            return;
+        }
+        try {
+            new ActividadDAO().eliminar(Sesion.getUsuario().getIdUsuario(), editando.getIdActividad());
+            guardado = true;
+            cerrar();
+        } catch (SQLException ex) {
+            lblMensaje.setText("No se pudo eliminar. Intente nuevamente.");
+            ex.printStackTrace();
+        }
+    }
+
+    @FXML
     private void onGuardar() {
         try {
             ActividadDAO dao = new ActividadDAO();
+            Recurrencia r = null;
             if (chkRepetir.isSelected()) {
-                Recurrencia r = crearRecurrencia();
+                r = crearRecurrencia();
                 List<LocalDate> fechas = r.fechasEntre(dpFecha.getValue(), dpFecha.getValue(), r.getFechaFin());
                 if (fechas.isEmpty()) {
                     throw new IllegalArgumentException("Entre esas fechas no hay ningún día marcado.");
                 }
                 dpFecha.setValue(fechas.get(0)); // la serie empieza el primer día marcado
-                dao.registrarConRecurrencia(crearActividad(), r);
+            }
+            Actividad a = crearActividad();
+            if (editando != null) {
+                a.setIdActividad(editando.getIdActividad());
+                a.setOrigen(editando.getOrigen());
+                dao.actualizarConRecurrencia(a, r);
+            } else if (r != null) {
+                dao.registrarConRecurrencia(a, r);
             } else {
-                dao.registrar(crearActividad());
+                dao.registrar(a);
             }
             guardado = true;
             cerrar();
