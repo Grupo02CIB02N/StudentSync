@@ -6,6 +6,7 @@ La versión `v1.0` corresponde a la entrega final (tag en `main`).
 ## [Sin publicar] — Sprint 4 (en curso)
 
 ### Añadido
+- App: **interfaz moderna**: barra lateral con iconos y avatar, Login y Registro en dos paneles, tarjetas con indicadores, Resumen con gráfico de dona y tablas con insignias de color, montos con signo y barras de avance (Deudas y Presupuestos). Iconos SVG de JavaFX, sin librerías nuevas.
 - Bot: **menú** `/menu` que separa lo que responde al instante (sin IA) de lo que usa Gemini, con la cuota que queda; botón de menú "/" en Telegram (`setMyCommands`).
 - Bot: consultas instantáneas **/hoy**, **/manana**, **/tareas** y **/saldo** (0 tokens).
 - Bot: horarios semanales desde una foto: un ítem por curso con sus días (`rep`), código de curso y **aula**; la serie empieza el primer día marcado.
