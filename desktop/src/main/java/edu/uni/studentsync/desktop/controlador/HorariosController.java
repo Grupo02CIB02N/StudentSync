@@ -309,7 +309,7 @@ public class HorariosController {
     }
 
     private static ColumnConstraints columnaFlexible() {
-        ColumnConstraints c = new ColumnConstraints(90, 120, Double.MAX_VALUE);
+        ColumnConstraints c = new ColumnConstraints(60, 110, Double.MAX_VALUE);
         c.setHgrow(Priority.ALWAYS);
         return c;
     }
