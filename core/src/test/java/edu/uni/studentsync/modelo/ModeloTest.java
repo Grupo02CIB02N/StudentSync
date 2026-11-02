@@ -27,6 +27,19 @@ class ModeloTest {
     }
 
     @Test
+    void leerMontoAceptaFormatosComunesYRechazaLosInvalidos() {
+        assertEquals(new BigDecimal("12.50"), Movimiento.leerMonto("12,5"));
+        assertEquals(new BigDecimal("15.00"), Movimiento.leerMonto("S/ 15"));
+        assertEquals(new BigDecimal("0.30"), Movimiento.leerMonto(" .3 "));
+        assertThrows(IllegalArgumentException.class, () -> Movimiento.leerMonto("doce"));
+        assertThrows(IllegalArgumentException.class, () -> Movimiento.leerMonto("0"));
+        assertThrows(IllegalArgumentException.class, () -> Movimiento.leerMonto("-5"));
+        assertThrows(IllegalArgumentException.class, () -> Movimiento.leerMonto("1.555"));
+        assertThrows(IllegalArgumentException.class, () -> Movimiento.leerMonto("100000000"));
+        assertThrows(IllegalArgumentException.class, () -> Movimiento.leerMonto(null));
+    }
+
+    @Test
     void gastoRestaEIngresoSumaEnElBalance() {
         LocalDate hoy = LocalDate.now();
         assertEquals(new BigDecimal("-15.50"), new Gasto(1, new BigDecimal("15.50"), hoy, "Almuerzo", "Efectivo").efectoEnBalance());
