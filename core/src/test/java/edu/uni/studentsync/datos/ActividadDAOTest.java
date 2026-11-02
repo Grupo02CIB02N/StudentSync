@@ -4,15 +4,19 @@ import edu.uni.studentsync.modelo.Actividad;
 import edu.uni.studentsync.modelo.Clase;
 import edu.uni.studentsync.modelo.Evento;
 import edu.uni.studentsync.modelo.Examen;
+import edu.uni.studentsync.modelo.Recurrencia;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Pruebas de integración de ActividadDAO (requieren SQL Server; ver PruebaIntegracionBD). CP-01. */
@@ -48,6 +52,22 @@ class ActividadDAOTest extends PruebaIntegracionBD {
         assertEquals(30, leida.getRecordatorioMin());
         assertEquals(30, assertInstanceOf(Examen.class, semana.get(1)).getPesoPorcentaje());
         assertEquals("Biblioteca", assertInstanceOf(Evento.class, semana.get(2)).getLugar());
+    }
+
+    @Test
+    void claseLunesYMiercolesPorOchoSemanasApareceEnDieciseisFechas() throws SQLException {
+        Clase clase = new Clase(idUsuario, "Software", LUNES.plusHours(8), LUNES.plusHours(10), "R1-201", null);
+        Recurrencia r = Recurrencia.semanal(Set.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY), LUNES.toLocalDate().plusWeeks(8).minusDays(1));
+        int id = dao.registrarConRecurrencia(clase, r);
+
+        List<Actividad> todas = dao.listarEntre(idUsuario, LUNES.minusWeeks(1), LUNES.plusWeeks(10));
+        assertEquals(16, todas.size());
+        assertTrue(todas.stream().allMatch(a -> a.getIdActividad() == id && a.getInicio().getHour() == 8));
+        assertEquals(2, dao.listarEntre(idUsuario, LUNES.plusWeeks(3), LUNES.plusWeeks(4)).size(), "una semana: lun y mié");
+
+        dao.eliminar(idUsuario, id);
+        assertTrue(dao.listarEntre(idUsuario, LUNES, LUNES.plusWeeks(10)).isEmpty());
+        assertNull(new RecurrenciaDAO().buscarPorActividad(idUsuario, id));
     }
 
     @Test

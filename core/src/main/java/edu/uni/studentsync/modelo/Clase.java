@@ -9,14 +9,21 @@ public class Clase extends Actividad {
     private String docente;
     private String curso; // código del curso, por ejemplo CIB02
 
-    public Clase(int idUsuario, String curso, LocalDateTime inicio, LocalDateTime fin, String aula, String docente) {
-        super(idUsuario, curso, inicio, fin);
+    public Clase(int idUsuario, String titulo, LocalDateTime inicio, LocalDateTime fin, String aula, String docente) {
+        super(idUsuario, titulo, inicio, fin);
         this.aula = aula;
         this.docente = docente;
     }
 
     @Override
     public String getTipo() { return "Clase"; }
+
+    @Override
+    protected Actividad copiar(LocalDateTime inicio, LocalDateTime fin) {
+        Clase copia = new Clase(getIdUsuario(), getTitulo(), inicio, fin, aula, docente);
+        copia.curso = curso;
+        return copia;
+    }
 
     @Override
     public String resumen() {

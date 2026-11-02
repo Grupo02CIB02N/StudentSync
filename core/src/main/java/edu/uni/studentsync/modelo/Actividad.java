@@ -1,6 +1,7 @@
 package edu.uni.studentsync.modelo;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -42,6 +43,27 @@ public abstract class Actividad {
     }
 
     public Duration duracion() { return Duration.between(inicio, fin); }
+
+    /** Indica si la actividad pertenece a una serie que se repite. */
+    public boolean esRecurrente() { return idRecurrencia != null; }
+
+    /**
+     * Copia de esta actividad en otra fecha, con la misma hora y duración.
+     * Se usa para mostrar cada ocurrencia de una serie; conserva el id de la serie.
+     */
+    public Actividad ocurrenciaEn(LocalDate fecha) {
+        LocalDateTime nuevoInicio = fecha.atTime(inicio.toLocalTime());
+        Actividad copia = copiar(nuevoInicio, nuevoInicio.plus(duracion()));
+        copia.idActividad = idActividad;
+        copia.idCategoria = idCategoria;
+        copia.idRecurrencia = idRecurrencia;
+        copia.recordatorioMin = recordatorioMin;
+        copia.origen = origen;
+        return copia;
+    }
+
+    /** Cada subclase crea una copia de sí misma con otro horario (polimorfismo). */
+    protected abstract Actividad copiar(LocalDateTime inicio, LocalDateTime fin);
 
     public int getIdActividad() { return idActividad; }
     public void setIdActividad(int idActividad) { this.idActividad = idActividad; }

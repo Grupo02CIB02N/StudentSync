@@ -15,5 +15,10 @@ public class Evento extends Actividad {
     @Override
     public String getTipo() { return "Evento"; }
 
+    @Override
+    protected Actividad copiar(LocalDateTime inicio, LocalDateTime fin) {
+        return new Evento(getIdUsuario(), getTitulo(), inicio, fin, lugar);
+    }
+
     public String getLugar() { return lugar; }
 }

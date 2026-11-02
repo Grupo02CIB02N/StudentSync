@@ -1,7 +1,9 @@
 package edu.uni.studentsync.datos;
 
 import edu.uni.studentsync.modelo.Gasto;
+import edu.uni.studentsync.modelo.Ingreso;
 import edu.uni.studentsync.modelo.Movimiento;
+import edu.uni.studentsync.modelo.Origen;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -12,6 +14,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Acceso a la tabla Movimiento. Sirve de ejemplo de referencia para los demás DAO
@@ -45,6 +49,47 @@ public class MovimientoDAO {
                 return id;
             }
         }
+    }
+
+    /** Movimientos del usuario en el mes indicado, del más reciente al más antiguo. */
+    public List<Movimiento> listarDelMes(int idUsuario, YearMonth mes) throws SQLException {
+        String sql = "SELECT idMovimiento, idCategoria, tipo, monto, fecha, descripcion, metodoPago, origen "
+                + "FROM Movimiento WHERE idUsuario = ? AND fecha >= ? AND fecha < ? ORDER BY fecha DESC, idMovimiento DESC";
+        Connection con = ConexionBD.obtener();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idUsuario);
+            ps.setDate(2, Date.valueOf(mes.atDay(1)));
+            ps.setDate(3, Date.valueOf(mes.plusMonths(1).atDay(1)));
+            try (ResultSet rs = ps.executeQuery()) {
+                List<Movimiento> lista = new ArrayList<>();
+                while (rs.next()) {
+                    lista.add(leer(rs, idUsuario));
+                }
+                return lista;
+            }
+        }
+    }
+
+    /** Elimina el movimiento del usuario. */
+    public void eliminar(int idUsuario, int idMovimiento) throws SQLException {
+        Connection con = ConexionBD.obtener();
+        try (PreparedStatement ps = con.prepareStatement("DELETE FROM Movimiento WHERE idMovimiento = ? AND idUsuario = ?")) {
+            ps.setInt(1, idMovimiento);
+            ps.setInt(2, idUsuario);
+            ps.executeUpdate();
+        }
+    }
+
+    private static Movimiento leer(ResultSet rs, int idUsuario) throws SQLException {
+        Movimiento m = "Ingreso".equals(rs.getString("tipo"))
+                ? new Ingreso(idUsuario, rs.getBigDecimal("monto"), rs.getDate("fecha").toLocalDate(), rs.getString("descripcion"))
+                : new Gasto(idUsuario, rs.getBigDecimal("monto"), rs.getDate("fecha").toLocalDate(),
+                        rs.getString("descripcion"), rs.getString("metodoPago"));
+        m.setIdMovimiento(rs.getInt("idMovimiento"));
+        int idCategoria = rs.getInt("idCategoria");
+        m.setIdCategoria(rs.wasNull() ? null : idCategoria);
+        m.setOrigen(Origen.valueOf(rs.getString("origen")));
+        return m;
     }
 
     /** Ingresos menos gastos del usuario en el mes indicado. */

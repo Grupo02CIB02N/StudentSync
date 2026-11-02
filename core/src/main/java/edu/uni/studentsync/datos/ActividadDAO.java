@@ -5,16 +5,20 @@ import edu.uni.studentsync.modelo.Clase;
 import edu.uni.studentsync.modelo.Evento;
 import edu.uni.studentsync.modelo.Examen;
 import edu.uni.studentsync.modelo.Origen;
+import edu.uni.studentsync.modelo.Recurrencia;
 
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -23,8 +27,9 @@ import java.util.List;
  */
 public class ActividadDAO {
 
-    private static final String COLUMNAS = "idActividad, idUsuario, idCategoria, idRecurrencia, tipo, titulo, curso, "
-            + "lugar, docente, pesoPorcentaje, inicio, fin, recordatorioMin, origen";
+    /** Columnas fijas de la tabla (constante del código, nunca texto del usuario). */
+    private static final String COLUMNAS = "a.idActividad, a.idUsuario, a.idCategoria, a.idRecurrencia, a.tipo, a.titulo, "
+            + "a.curso, a.lugar, a.docente, a.pesoPorcentaje, a.inicio, a.fin, a.recordatorioMin, a.origen";
 
     /** Inserta la actividad y devuelve su id generado. */
     public int registrar(Actividad a) throws SQLException {
@@ -58,31 +63,85 @@ public class ActividadDAO {
         }
     }
 
-    /** Elimina la actividad del usuario. */
+    /**
+     * Registra una actividad que se repite: inserta la Recurrencia y la Actividad
+     * en una sola transacción (si una falla, no queda ninguna). Devuelve el id de la actividad.
+     */
+    public int registrarConRecurrencia(Actividad a, Recurrencia r) throws SQLException {
+        return ConexionBD.enTransaccion(con -> {
+            a.setIdRecurrencia(new RecurrenciaDAO().registrar(r));
+            return registrar(a);
+        });
+    }
+
+    /** Elimina la actividad del usuario (y su patrón de repetición, si tenía uno), en transacción. */
     public void eliminar(int idUsuario, int idActividad) throws SQLException {
-        String sql = "DELETE FROM Actividad WHERE idActividad = ? AND idUsuario = ?";
+        ConexionBD.enTransaccion(con -> {
+            Actividad a = buscar(idUsuario, idActividad);
+            try (PreparedStatement ps = con.prepareStatement("DELETE FROM Actividad WHERE idActividad = ? AND idUsuario = ?")) {
+                ps.setInt(1, idActividad);
+                ps.setInt(2, idUsuario);
+                ps.executeUpdate();
+            }
+            if (a != null && a.esRecurrente()) {
+                new RecurrenciaDAO().eliminarSiNoSeUsa(a.getIdRecurrencia());
+            }
+            return null;
+        });
+    }
+
+    /** La actividad tal como está guardada (para una serie, su primera ocurrencia), o null. */
+    public Actividad buscar(int idUsuario, int idActividad) throws SQLException {
+        String sql = "SELECT " + COLUMNAS + " FROM Actividad a WHERE a.idActividad = ? AND a.idUsuario = ?";
         Connection con = ConexionBD.obtener();
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idActividad);
             ps.setInt(2, idUsuario);
-            ps.executeUpdate();
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? leer(rs) : null;
+            }
         }
     }
 
-    /** Actividades del usuario que se cruzan con el rango [desde, hasta), ordenadas por inicio. */
+    /**
+     * Actividades del usuario que se cruzan con el rango [desde, hasta), ordenadas por inicio.
+     * Las recurrentes aparecen una vez por cada ocurrencia dentro del rango.
+     */
     public List<Actividad> listarEntre(int idUsuario, LocalDateTime desde, LocalDateTime hasta) throws SQLException {
-        String sql = "SELECT " + COLUMNAS + " FROM Actividad WHERE idUsuario = ? AND inicio < ? AND fin > ? ORDER BY inicio";
+        String sql = "SELECT " + COLUMNAS + ", r.frecuencia, r.intervalo, r.diasSemana, r.fechaFin "
+                + "FROM Actividad a LEFT JOIN Recurrencia r ON r.idRecurrencia = a.idRecurrencia "
+                + "WHERE a.idUsuario = ? AND a.inicio < ? AND ((a.idRecurrencia IS NULL AND a.fin > ?) "
+                + "OR (a.idRecurrencia IS NOT NULL AND (r.fechaFin IS NULL OR r.fechaFin >= ?)))";
         Connection con = ConexionBD.obtener();
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idUsuario);
             ps.setTimestamp(2, Timestamp.valueOf(hasta));
             ps.setTimestamp(3, Timestamp.valueOf(desde));
+            ps.setDate(4, Date.valueOf(desde.toLocalDate()));
             try (ResultSet rs = ps.executeQuery()) {
                 List<Actividad> lista = new ArrayList<>();
                 while (rs.next()) {
-                    lista.add(leer(rs));
+                    agregarOcurrencias(lista, leer(rs), rs, desde, hasta);
                 }
+                lista.sort(Comparator.comparing(Actividad::getInicio));
                 return lista;
+            }
+        }
+    }
+
+    /** Agrega la actividad, o cada una de sus ocurrencias si es recurrente, que cae en el rango. */
+    private void agregarOcurrencias(List<Actividad> lista, Actividad a, ResultSet rs,
+                                    LocalDateTime desde, LocalDateTime hasta) throws SQLException {
+        if (!a.esRecurrente()) {
+            lista.add(a);
+            return;
+        }
+        Recurrencia r = RecurrenciaDAO.leer(rs);
+        // se empieza un día antes por si una ocurrencia cruza la medianoche
+        for (LocalDate fecha : r.fechasEntre(a.getInicio().toLocalDate(), desde.toLocalDate().minusDays(1), hasta.toLocalDate())) {
+            Actividad ocurrencia = a.ocurrenciaEn(fecha);
+            if (ocurrencia.getInicio().isBefore(hasta) && ocurrencia.getFin().isAfter(desde)) {
+                lista.add(ocurrencia);
             }
         }
     }
