@@ -21,6 +21,7 @@ import edu.uni.studentsync.modelo.CapturaBot.TipoEntrada;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,7 +53,8 @@ public class BotMain {
             mándame la foto de tu cronograma o una nota de voz.
             Siempre te muestro lo que entendí y solo registro si respondes "sí".
             Si algo salió mal, corrígelo así: "corrige: hora 10:00", "corrige monto 15",
-            "corrige 2 fecha mañana" (el número es el ítem).""";
+            "corrige 2 fecha mañana" (el número es el ítem) o "corrige: invierte las horas".
+            Escribe /menu para ver todas las opciones.""";
 
     /** Interpretación que espera "sí", "no" o una corrección, con su fila en CapturaBot (0 si no se guardó). */
     private record Pendiente(Interpretacion interpretacion, int idCaptura, boolean corregida) { }
@@ -64,6 +66,7 @@ public class BotMain {
     private final CapturaBotDAO capturaDAO = new CapturaBotDAO();
     private final CategoriaDAO categoriaDAO = new CategoriaDAO();
     private final RegistradorBot registrador = new RegistradorBot();
+    private final MenuBot menu = new MenuBot();
     private final int maxLadoFoto = Configuracion.obtenerEntero("bot.maxLadoFotoPx", 1280);
     private final int maxSegundosVoz = Configuracion.obtenerEntero("bot.maxSegundosVoz", 60);
     private final int cuotaDiariaIA = Configuracion.obtenerEntero("bot.cuotaDiariaIA", 30);
@@ -77,6 +80,14 @@ public class BotMain {
 
     private void ejecutar() {
         new ServicioRecordatorios(telegram).iniciar();
+        try {
+            telegram.registrarComandos(MenuBot.COMANDOS); // menú "/" del chat
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return;
+        } catch (Exception ex) {
+            System.err.println("No se pudo registrar el menú de comandos: " + ex.getMessage());
+        }
         System.out.println("Bot de StudentSync iniciado (con recordatorios). Ctrl+C para detener.");
         long offset = 0;
         while (true) {
@@ -121,6 +132,11 @@ public class BotMain {
             responder(chatId, "Primero vincula tu cuenta: en la app ve a Cuenta → Vincular Telegram.");
             return;
         }
+        String instantanea = menu.responder(texto, idUsuario, LocalDateTime.now());
+        if (instantanea != null) {
+            responder(chatId, instantanea); // /hoy, /tareas, /saldo: 0 tokens
+            return;
+        }
 
         // Confirmación y correcciones simples: se resuelven localmente, nunca van a la IA
         Pendiente pendiente = pendientes.get(chatId);
@@ -130,7 +146,7 @@ public class BotMain {
             responder(chatId, RESPUESTAS_SI.contains(respuesta) ? confirmar(chatId, idUsuario, pendiente) : rechazar(pendiente));
             return;
         }
-        if (pendiente != null && Correccion.esCorreccion(texto)) {
+        if (pendiente != null && esCorreccionDe(mensaje, texto)) {
             corregir(chatId, idUsuario, pendiente, texto);
             return;
         }
@@ -145,6 +161,19 @@ public class BotMain {
         mostrar(chatId, nueva);
     }
 
+    /**
+     * Con algo pendiente de confirmar, un texto que empieza con "corrige" o que el parser local no
+     * reconoce como un registro nuevo se toma como corrección ("las horas están al revés").
+     */
+    private boolean esCorreccionDe(JsonObject mensaje, String texto) {
+        if (Correccion.esCorreccion(texto)) {
+            return true;
+        }
+        boolean esArchivo = mensaje.has("photo") || mensaje.has("voice");
+        return !esArchivo && !texto.isEmpty() && !texto.startsWith("/")
+                && parser.interpretar(texto, LocalDate.now()).isEmpty();
+    }
+
     /** Comandos que no necesitan cuenta vinculada. Devuelve true si el texto era uno de ellos. */
     private boolean atenderComando(long chatId, String texto) throws SQLException {
         if (texto.startsWith("/start")) {
@@ -152,7 +181,13 @@ public class BotMain {
                     + "1) En la app ve a Cuenta → Vincular Telegram.\n"
                     + "2) Envíame /vincular CODIGO.\n"
                     + "Luego puedes escribirme \"gasto 12.50 almuerzo\" o enviarme la foto de tu cronograma.\n"
-                    + "Escribe /ayuda para ver más ejemplos.");
+                    + "Escribe /menu para ver todas las opciones.");
+            return true;
+        }
+        if (MenuBot.comando(texto).equals("/menu")) {
+            Integer idUsuario = vinculoDAO.buscarUsuarioPorChat(chatId);
+            int usadas = idUsuario == null ? -1 : capturaDAO.contarLlamadasIAHoy(idUsuario);
+            responder(chatId, MenuBot.menu(usadas, cuotaDiariaIA, maxSegundosVoz));
             return true;
         }
         if (texto.startsWith("/ayuda")) {
@@ -178,7 +213,7 @@ public class BotMain {
             return;
         }
         pendientes.put(chatId, p);
-        responder(chatId, i.describir() + "\n(O corrige, por ejemplo: \"corrige: hora 10:00\")");
+        responder(chatId, i.describir() + "\n(Si algo está mal, dime qué cambiar, por ejemplo \"corrige: hora 10:00\".)");
     }
 
     private String confirmar(long chatId, int idUsuario, Pendiente p) throws SQLException {
@@ -305,6 +340,11 @@ public class BotMain {
             throws InterruptedException {
         try {
             return gemini().interpretar(contexto, texto, archivo, mime);
+        } catch (GeminiClient.RespuestaIncompletaException ex) {
+            ex.printStackTrace();
+            responder(chatId, "Hay demasiados datos para leerlos de una vez. Envíame una parte (por ejemplo, "
+                    + "una foto de dos o tres días) o dime qué cursos tomar, por ejemplo \"solo CIB02 y EE588\".");
+            return null;
         } catch (IOException | RuntimeException ex) {
             ex.printStackTrace(); // detalle en consola, no en el chat
             String queArchivo = mime == null ? null : mime.startsWith("image") ? "la foto" : "la nota de voz";

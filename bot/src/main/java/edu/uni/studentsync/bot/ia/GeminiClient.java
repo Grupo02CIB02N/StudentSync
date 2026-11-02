@@ -26,13 +26,21 @@ public class GeminiClient {
     /** Resultado de una llamada: la interpretación y los tokens consumidos (para CapturaBot). */
     public record Resultado(Interpretacion interpretacion, int tokensEntrada, int tokensSalida) { }
 
+    /** La respuesta se cortó por el techo de tokens: la imagen o el audio traían demasiados datos. */
+    public static class RespuestaIncompletaException extends IOException {
+        public RespuestaIncompletaException(String mensaje) { super(mensaje); }
+    }
+
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final Gson gson = new Gson();
     private final String apiKey = Configuracion.obtener("gemini.apiKey");
+    // texto: modelo ligero y barato; fotos y audios: uno más preciso para leer horarios (configurable)
     private final String modelo = Configuracion.obtener("gemini.modelo", "gemini-2.5-flash-lite");
+    private final String modeloArchivos = Configuracion.obtener("gemini.modeloArchivos", "gemini-2.5-flash");
     private final int maxTokensSalida = Configuracion.obtenerEntero("gemini.maxTokensSalida", 512);
+    private final int maxTokensSalidaArchivos = Configuracion.obtenerEntero("gemini.maxTokensSalidaArchivos", 2048);
     private final int presupuestoRazonamiento = Configuracion.obtenerEntero("gemini.thinkingBudget", 0);
-    private final String resolucionMedios = Configuracion.obtener("gemini.mediaResolution", "MEDIA_RESOLUTION_LOW");
+    private final String resolucionMedios = Configuracion.obtener("gemini.mediaResolution", "");
 
     /**
      * Interpreta texto y, opcionalmente, un archivo (imagen o audio).
@@ -40,7 +48,8 @@ public class GeminiClient {
      */
     public Resultado interpretar(String contexto, String textoUsuario, byte[] archivo, String mimeType)
             throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(URL_BASE + modelo + ":generateContent"))
+        String modeloUsado = archivo == null ? modelo : modeloArchivos;
+        HttpRequest request = HttpRequest.newBuilder(URI.create(URL_BASE + modeloUsado + ":generateContent"))
                 .timeout(Duration.ofSeconds(60))
                 .header("Content-Type", "application/json")
                 .header("x-goog-api-key", apiKey)
@@ -51,7 +60,7 @@ public class GeminiClient {
         if (respuesta.statusCode() != 200) {
             throw new IOException("Gemini respondió HTTP " + respuesta.statusCode() + ": " + respuesta.body());
         }
-        return leerResultado(JsonParser.parseString(respuesta.body()).getAsJsonObject());
+        return leerResultado(JsonParser.parseString(respuesta.body()).getAsJsonObject(), modeloUsado);
     }
 
     private JsonObject cuerpo(String contexto, String textoUsuario, byte[] archivo, String mimeType) {
@@ -78,7 +87,7 @@ public class GeminiClient {
 
         JsonObject config = new JsonObject();
         config.addProperty("temperature", 0);
-        config.addProperty("maxOutputTokens", maxTokensSalida);
+        config.addProperty("maxOutputTokens", archivo == null ? maxTokensSalida : maxTokensSalidaArchivos);
         config.addProperty("responseMimeType", "application/json");
         config.add("responseSchema", PromptsIA.esquema());
         if (archivo != null && !resolucionMedios.isBlank()) {
@@ -97,20 +106,25 @@ public class GeminiClient {
         return cuerpo;
     }
 
-    private Resultado leerResultado(JsonObject json) throws IOException {
+    private Resultado leerResultado(JsonObject json, String modeloUsado) throws IOException {
         JsonArray candidatos = json.getAsJsonArray("candidates");
         if (candidatos == null || candidatos.isEmpty()) {
             throw new IOException("Gemini no devolvió candidatos: " + json);
         }
-        String textoJson = candidatos.get(0).getAsJsonObject()
+        JsonObject candidato = candidatos.get(0).getAsJsonObject();
+        if (candidato.has("finishReason") && "MAX_TOKENS".equals(candidato.get("finishReason").getAsString())) {
+            throw new RespuestaIncompletaException("La respuesta superó el techo de tokens de salida");
+        }
+        String textoJson = candidato
                 .getAsJsonObject("content").getAsJsonArray("parts")
                 .get(0).getAsJsonObject().get("text").getAsString();
         Interpretacion interpretacion = gson.fromJson(textoJson, Interpretacion.class);
+        interpretacion.ordenarHoras(); // red de seguridad: hi siempre antes que hf
 
         JsonObject uso = json.getAsJsonObject("usageMetadata");
         int entrada = entero(uso, "promptTokenCount");
         int salida = entero(uso, "candidatesTokenCount") + entero(uso, "thoughtsTokenCount");
-        System.out.printf("[IA] modelo=%s tokens entrada=%d salida=%d%n", modelo, entrada, salida);
+        System.out.printf("[IA] modelo=%s tokens entrada=%d salida=%d%n", modeloUsado, entrada, salida);
         return new Resultado(interpretacion, entrada, salida);
     }
 

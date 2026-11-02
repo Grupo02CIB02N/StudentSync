@@ -14,6 +14,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 
 /**
  * Cliente mínimo de la API de Telegram Bot con long polling:
@@ -49,6 +50,27 @@ public class TelegramApi {
         cuerpo.addProperty("chat_id", chatId);
         cuerpo.addProperty("text", texto);
         HttpRequest req = HttpRequest.newBuilder(URI.create(urlBase + "sendMessage"))
+                .timeout(Duration.ofSeconds(20))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(gson.toJson(cuerpo))).build();
+        resultado(http.send(req, HttpResponse.BodyHandlers.ofString()));
+    }
+
+    /**
+     * Registra los comandos que Telegram muestra al escribir "/" o en el botón de menú del chat.
+     * Recibe pares {comando, descripción}.
+     */
+    public void registrarComandos(List<String[]> comandos) throws IOException, InterruptedException {
+        JsonArray lista = new JsonArray();
+        for (String[] c : comandos) {
+            JsonObject comando = new JsonObject();
+            comando.addProperty("command", c[0]);
+            comando.addProperty("description", c[1]);
+            lista.add(comando);
+        }
+        JsonObject cuerpo = new JsonObject();
+        cuerpo.add("commands", lista);
+        HttpRequest req = HttpRequest.newBuilder(URI.create(urlBase + "setMyCommands"))
                 .timeout(Duration.ofSeconds(20))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(gson.toJson(cuerpo))).build();
