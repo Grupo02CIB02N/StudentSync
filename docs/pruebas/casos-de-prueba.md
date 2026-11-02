@@ -21,6 +21,11 @@ Entorno: Windows 11 · JDK 21 · SQL Server 2025 Developer · IntelliJ IDEA 2025
 | CP-11 | HU-12 | A + M | A: `ServicioRecordatoriosTest.unaOcurrenciaSeAvisaUnaSolaVez` y `ActividadDAOTest.conRecordatorioEntre...`. M: actividad con recordatorio de 30 min | Llega **un solo** mensaje 30 min antes | A: ✅ pasa · M: pendiente | 2026-11-02 |
 | CP-12 | RNF-04 | M | Enviar dos veces la misma foto al bot | La segunda vez no gasta tokens: `CapturaBot.procesadoPor = 'Cache'` y la consola muestra `[CACHÉ]` | Pendiente | — |
 | CP-13 | RNF-04 | M | Bajar `bot.cuotaDiariaIA` a 1 y enviar dos mensajes que necesiten IA | El segundo recibe el aviso amable de cuota agotada | Pendiente | — |
+| CP-14 | RF-03 | A + M | A: `PromptsIATest`, `CorreccionTest.ordenaLasHorasCruzadasSinIA`. M (02/11, I1): foto del lunes del horario → la IA devolvió 15:00–13:00; "solo corregir los ordenes" no se entendió | Inicio siempre antes que fin; "invierte las horas" se corrige sin IA | M antes del cambio: ❌ (horas invertidas, no se pudo corregir) · A: ✅ pasa · M tras el cambio: pendiente | 2026-11-02 |
+| CP-15 | RF-03 | M | Enviar al bot la foto del horario **completo** de la semana | Lista un ítem por curso y sesión con sus días; si son demasiados datos, pide enviarlo por partes (sin error) | M antes del cambio: ❌ (`MalformedJsonException`, respuesta cortada) · tras el cambio: pendiente | 2026-11-02 |
+| CP-16 | HU-09 | A + M | A: `MenuBotTest`. M: `/menu`, `/hoy`, `/tareas`, `/saldo` en Telegram | El menú separa "Al instante" de "Con IA" con la cuota restante; las consultas responden sin llamar a la IA (consola sin `[IA]`) | A: ✅ pasa · M: pendiente | 2026-11-02 |
+| CP-17 | HU-03 | A + M | A: `ActividadDAOTest.elColorPropioSeGuardaSeEditaYLoHeredanLasOcurrencias`, `ColoresActividadTest`. M: editar una clase → desmarcar Automático → elegir un color | Todas las fechas de la serie cambian de color; dos sesiones del mismo curso comparten el color automático | A: ✅ pasa · M: pendiente | 2026-11-02 |
+| CP-18 | RNF-03 | A + M | A: `TemaTest`. M: botón "Tema oscuro" → cerrar y abrir la app | Todas las ventanas cambian al instante y el tema se recuerda | A: ✅ pasa · M: pendiente | 2026-11-02 |
 
 ## Transacciones
 
