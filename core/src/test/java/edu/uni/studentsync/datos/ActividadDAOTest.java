@@ -71,6 +71,24 @@ class ActividadDAOTest extends PruebaIntegracionBD {
     }
 
     @Test
+    void conRecordatorioEntreDevuelveLaOcurrenciaCuyoAvisoCaeEnElMinuto() throws SQLException {
+        Clase clase = new Clase(idUsuario, "Física", LUNES.plusHours(10), LUNES.plusHours(12), null, null);
+        clase.setRecordatorioMin(30);
+        dao.registrarConRecurrencia(clase, Recurrencia.semanal(Set.of(DayOfWeek.MONDAY), null));
+
+        LocalDateTime avisoSegundaSemana = LUNES.plusWeeks(1).plusHours(9).plusMinutes(30);
+        List<Actividad> avisos = delUsuario(dao.conRecordatorioEntre(avisoSegundaSemana, avisoSegundaSemana.plusMinutes(1)));
+        assertEquals(1, avisos.size());
+        assertEquals(LUNES.plusWeeks(1).plusHours(10), avisos.get(0).getInicio());
+        assertTrue(delUsuario(dao.conRecordatorioEntre(avisoSegundaSemana.plusMinutes(1), avisoSegundaSemana.plusMinutes(2))).isEmpty(),
+                "un minuto después ya no toca avisar");
+    }
+
+    private List<Actividad> delUsuario(List<Actividad> todas) {
+        return todas.stream().filter(a -> a.getIdUsuario() == idUsuario).toList();
+    }
+
+    @Test
     void actualizarYEliminarSoloAfectanAlDueno() throws SQLException {
         Evento evento = new Evento(idUsuario, "Reunión", LUNES.plusHours(9), LUNES.plusHours(10), null);
         int id = dao.registrar(evento);

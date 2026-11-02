@@ -27,6 +27,8 @@ import java.util.List;
  */
 public class ActividadDAO {
 
+    /** Máximo de recordatorioMin (CHECK de la tabla: una semana). */
+    private static final int MAX_RECORDATORIO_MIN = 10080;
     /** Columnas fijas de la tabla (constante del código, nunca texto del usuario). */
     private static final String COLUMNAS = "a.idActividad, a.idUsuario, a.idCategoria, a.idRecurrencia, a.tipo, a.titulo, "
             + "a.curso, a.lugar, a.docente, a.pesoPorcentaje, a.inicio, a.fin, a.recordatorioMin, a.origen";
@@ -125,6 +127,34 @@ public class ActividadDAO {
                 }
                 lista.sort(Comparator.comparing(Actividad::getInicio));
                 return lista;
+            }
+        }
+    }
+
+    /**
+     * Ocurrencias de todos los usuarios cuyo aviso (inicio − recordatorioMin) cae en [desde, hasta).
+     * Lo usa el servicio de recordatorios del bot; cada actividad trae su idUsuario.
+     */
+    public List<Actividad> conRecordatorioEntre(LocalDateTime desde, LocalDateTime hasta) throws SQLException {
+        LocalDateTime ultimoInicio = hasta.plusMinutes(MAX_RECORDATORIO_MIN); // se puede avisar hasta una semana antes
+        String sql = "SELECT " + COLUMNAS + ", r.frecuencia, r.intervalo, r.diasSemana, r.fechaFin "
+                + "FROM Actividad a LEFT JOIN Recurrencia r ON r.idRecurrencia = a.idRecurrencia "
+                + "WHERE a.recordatorioMin IS NOT NULL AND a.inicio < ? AND ((a.idRecurrencia IS NULL AND a.inicio >= ?) "
+                + "OR (a.idRecurrencia IS NOT NULL AND (r.fechaFin IS NULL OR r.fechaFin >= ?)))";
+        Connection con = ConexionBD.obtener();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setTimestamp(1, Timestamp.valueOf(ultimoInicio));
+            ps.setTimestamp(2, Timestamp.valueOf(desde));
+            ps.setDate(3, Date.valueOf(desde.toLocalDate()));
+            try (ResultSet rs = ps.executeQuery()) {
+                List<Actividad> candidatas = new ArrayList<>();
+                while (rs.next()) {
+                    agregarOcurrencias(candidatas, leer(rs), rs, desde, ultimoInicio);
+                }
+                return candidatas.stream().filter(a -> {
+                    LocalDateTime aviso = a.getInicio().minusMinutes(a.getRecordatorioMin());
+                    return !aviso.isBefore(desde) && aviso.isBefore(hasta);
+                }).sorted(Comparator.comparing(Actividad::getInicio)).toList();
             }
         }
     }

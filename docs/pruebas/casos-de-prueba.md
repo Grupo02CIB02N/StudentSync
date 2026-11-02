@@ -26,7 +26,7 @@ Entorno: Windows 11 · JDK 21 · SQL Server 2025 Developer · IntelliJ IDEA 2025
 | CT-01 | `ConexionBD.enTransaccion` | A | `ConexionBDTest.siLaSegundaInsercionFallaLaPrimeraNoQuedaGuardada` | Nada guardado; la conexión vuelve a `autoCommit` | ✅ pasa | 2026-11-02 |
 | CT-02 | Actividad con recurrencia | A | `TransaccionActividadTest.siFallaLaActividadNoQuedaGuardadaLaRecurrencia` | Falla la actividad → la recurrencia tampoco queda | ✅ pasa | 2026-11-02 |
 | CT-03 | Confirmar varios ítems del bot | A | `RegistradorBotTest.siFallaElTercerItemNoQuedaNinguno`: examen + tarea + gasto con monto que no cabe en `DECIMAL(10,2)` | Si falla el 3.er ítem, no queda ninguno | ✅ pasa | 2026-11-02 |
-| CT-04 | Pago de deuda | A | Pendiente (Sprint 3) | Un error a mitad del pago no deja nada a medias | — | — |
+| CT-04 | Pago de deuda | A | `TransaccionDeudaTest.unErrorAMitadDelPagoNoDejaNadaAMedias`: el UPDATE de la deuda se ejecuta y falla el INSERT del gasto | La deuda queda igual y no hay gasto nuevo | ✅ pasa | 2026-11-02 |
 
 ## No funcionales (mediciones)
 

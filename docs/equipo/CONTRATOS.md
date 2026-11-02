@@ -71,7 +71,7 @@ Lee `tipo` y crea la subclase correcta (`Clase`, `Examen`, `Evento`). Columnas p
 | `Actividad buscar(int idUsuario, int idActividad)`: la fila guardada (para una serie, la primera ocurrencia) o `null` | ✅ | I4 (editar) |
 | `List<Actividad> listarEntre(int idUsuario, LocalDateTime desde, LocalDateTime hasta)`, **incluye las ocurrencias de las recurrentes** | ✅ (cada ocurrencia conserva el id de la serie) | I4 (Horarios), I5 (Resumen) |
 | `int registrarConRecurrencia(Actividad a, Recurrencia r)`, en **transacción** | ✅ | I4, I2 |
-| `List<Actividad> conRecordatorioEntre(LocalDateTime desde, LocalDateTime hasta)` (todos los usuarios) | ⏳ S3 | I2 (recordatorios) |
+| `List<Actividad> conRecordatorioEntre(LocalDateTime desde, LocalDateTime hasta)` (todos los usuarios): ocurrencias cuyo aviso (`inicio − recordatorioMin`) cae en el rango | ✅ | I2 (recordatorios) |
 
 ### `TareaDAO` + modelo `Tarea`
 Modelo: `new Tarea(idUsuario, titulo, fechaLimite)` (`fechaLimite` puede ser `null`), `estaVencida(ahora)`. Recurrencia: `Recurrencia.semanal(Set<DayOfWeek>, fechaFin)` o `new Recurrencia(Frecuencia, intervalo, diasSemana, fechaFin)`; `fechasEntre(inicioSerie, desde, hasta)`. `RecurrenciaDAO.buscarPorActividad(idUsuario, idActividad)` para el formulario de edición.
@@ -91,15 +91,15 @@ Modelo: `new Tarea(idUsuario, titulo, fechaLimite)` (`fechaLimite` puede ser `nu
 | `BigDecimal balanceDelMes(int idUsuario, YearMonth mes)` | ✅ | I5 |
 | `List<Movimiento> listarDelMes(int idUsuario, YearMonth mes)`: del más reciente al más antiguo | ✅ | I5 |
 | `void eliminar(int idUsuario, int idMovimiento)` | ✅ | I5 |
-| `Map<String, BigDecimal> gastoPorCategoria(int idUsuario, YearMonth mes)` | ⏳ S3 | I5 (gráfico) |
+| `Map<String, BigDecimal> gastoPorCategoria(int idUsuario, YearMonth mes)`: de mayor a menor; "Sin categoría" para los gastos sin una | ✅ | I5 (gráfico) |
 
 ### `GastoFijoDAO`, `DeudaDAO`, `PresupuestoDAO` + modelos
 | Firma | Estado | Usado por |
 |---|---|---|
-| `GastoFijoDAO`: `listar(int idUsuario)`, `registrar(GastoFijo g)`, `desactivar(int idUsuario, int id)` | ⏳ S3 | I5 |
-| `DeudaDAO`: `listar(int idUsuario)`, `registrar(Deuda d)` | ⏳ S3 | I5 |
-| `DeudaDAO.registrarPago(int idUsuario, int idDeuda, BigDecimal monto, LocalDate fecha)`, en **transacción**: suma a `montoPagado`, inserta un `Gasto` y, si se completa, pasa a `Pagada` | ⏳ S3 | I5 |
-| `PresupuestoDAO`: `guardar(Presupuesto p)` (inserta o actualiza), `List<Presupuesto> listarExcedidos(int idUsuario, YearMonth mes)` | ⏳ S3 | I5, I2 (alerta) |
+| `GastoFijoDAO`: `listar(int idUsuario)`, `registrar(GastoFijo g)`, `desactivar(int idUsuario, int id)` | ✅ | I5 |
+| `DeudaDAO`: `listar(int idUsuario)`, `registrar(Deuda d)` | ✅ | I5 |
+| `DeudaDAO.registrarPago(int idUsuario, int idDeuda, BigDecimal monto, LocalDate fecha)`, en **transacción**: suma a `montoPagado`, inserta un `Gasto` y, si se completa, pasa a `Pagada`. Devuelve el `Deuda.Estado` final; sobrecarga con `metodoPago` | ✅ | I5 |
+| `PresupuestoDAO`: `guardar(Presupuesto p)` (inserta o actualiza), `List<Presupuesto> listarExcedidos(int idUsuario, YearMonth mes)`, `listar(idUsuario, mes)` y `eliminar(idUsuario, id)`; cada presupuesto trae `nombreCategoria` y `gastado` | ✅ | I5, I2 (alerta) |
 
 ---
 
