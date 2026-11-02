@@ -6,6 +6,7 @@
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -28,9 +29,10 @@
                     <MenuItem text="Salir" onAction="#onSalir"/>
                 </Menu>
             </MenuBar>
-            <HBox styleClass="barra-superior">
+            <HBox styleClass="barra-superior" spacing="12" alignment="CENTER_LEFT">
                 <Label text="StudentSync" style="-fx-font-weight: bold;"/>
                 <Region HBox.hgrow="ALWAYS"/>
+                <ToggleButton fx:id="tgTemaOscuro" text="Tema oscuro" onAction="#onTemaOscuro"/>
                 <Label fx:id="lblUsuario"/>
             </HBox>
         </VBox>

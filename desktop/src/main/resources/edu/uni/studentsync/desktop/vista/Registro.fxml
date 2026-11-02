@@ -16,6 +16,6 @@
     <PasswordField fx:id="txtClave" promptText="Contraseña (mínimo 8 caracteres)"/>
     <PasswordField fx:id="txtConfirmacion" promptText="Repita la contraseña" onAction="#onRegistrar"/>
     <Button text="Crear cuenta" defaultButton="true" maxWidth="Infinity" onAction="#onRegistrar"/>
-    <Label fx:id="lblMensaje" wrapText="true" style="-fx-text-fill: #b3261e;"/>
+    <Label fx:id="lblMensaje" wrapText="true" styleClass="mensaje-error"/>
     <Hyperlink text="Ya tengo cuenta: iniciar sesión" onAction="#onVolver"/>
 </VBox>

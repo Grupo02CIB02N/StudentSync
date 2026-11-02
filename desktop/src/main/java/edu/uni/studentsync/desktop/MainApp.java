@@ -43,9 +43,10 @@ public class MainApp extends Application {
         stage.centerOnScreen();
     }
 
-    /** Aplica la hoja de estilos común (estilos.css) a la escena. */
+    /** Aplica la hoja de estilos común (estilos.css) y, si el usuario lo eligió, el tema oscuro. */
     private static Scene conEstilos(Scene escena) {
         escena.getStylesheets().add(MainApp.class.getResource(RUTA_VISTAS + "estilos.css").toExternalForm());
+        Tema.aplicar(escena);
         return escena;
     }
 

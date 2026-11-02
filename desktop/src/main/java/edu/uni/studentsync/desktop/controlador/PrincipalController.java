@@ -3,12 +3,14 @@ package edu.uni.studentsync.desktop.controlador;
 import edu.uni.studentsync.datos.VinculoTelegramDAO;
 import edu.uni.studentsync.desktop.MainApp;
 import edu.uni.studentsync.desktop.Sesion;
+import edu.uni.studentsync.desktop.Tema;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.BorderPane;
 
 import java.io.IOException;
@@ -23,12 +25,14 @@ public class PrincipalController {
     @FXML private Button btnResumen;
     @FXML private Button btnHorarios;
     @FXML private Button btnFinanzas;
+    @FXML private ToggleButton tgTemaOscuro;
 
     private Map<String, Button> botones;
 
     @FXML
     private void initialize() {
         lblUsuario.setText("Hola, " + Sesion.getUsuario().getNombres());
+        tgTemaOscuro.setSelected(Tema.esOscuro());
         botones = Map.of("Resumen.fxml", btnResumen, "Horarios.fxml", btnHorarios, "Finanzas.fxml", btnFinanzas);
         mostrar("Resumen.fxml");
     }
@@ -36,6 +40,9 @@ public class PrincipalController {
     @FXML private void onResumen()  { mostrar("Resumen.fxml"); }
     @FXML private void onHorarios() { mostrar("Horarios.fxml"); }
     @FXML private void onFinanzas() { mostrar("Finanzas.fxml"); }
+
+    /** Cambia entre tema claro y oscuro; la elección se recuerda al volver a abrir la app. */
+    @FXML private void onTemaOscuro() { Tema.cambiar(tgTemaOscuro.isSelected()); }
 
     @FXML
     private void onVincularTelegram() {
