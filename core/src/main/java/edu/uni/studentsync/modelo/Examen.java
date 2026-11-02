@@ -17,6 +17,14 @@ public class Examen extends Actividad {
     @Override
     public String getTipo() { return "Examen"; }
 
+    @Override
+    protected Actividad copiar(LocalDateTime inicio, LocalDateTime fin) {
+        Examen copia = new Examen(getIdUsuario(), getTitulo(), curso, inicio, fin);
+        copia.pesoPorcentaje = pesoPorcentaje;
+        copia.lugar = lugar;
+        return copia;
+    }
+
     /** Indica si faltan menos de las horas dadas para el examen. */
     public boolean esProximo(LocalDateTime ahora, int horas) {
         return getInicio().isAfter(ahora) && getInicio().isBefore(ahora.plusHours(horas));
