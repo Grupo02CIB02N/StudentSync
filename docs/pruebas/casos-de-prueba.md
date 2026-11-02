@@ -17,6 +17,7 @@ Entorno: Windows 11 · JDK 21 · SQL Server 2025 Developer · IntelliJ IDEA 2025
 | CP-07 | HU-01 | A + M | A: `UsuarioTest`, `UsuarioDAOTest.existeDetectaUsuarioOCorreoYaRegistrados`. M: Crear cuenta con datos inválidos y con un usuario existente | Mensajes claros; no se crea la cuenta | A: ✅ pasa · M: ✅ (probado por I1) | 2026-11-02 |
 | CP-08 | HU-04 | A | `RecurrenciaTest` y `ActividadDAOTest.claseLunesYMiercolesPorOchoSemanasApareceEnDieciseisFechas` | 16 ocurrencias, todas lunes o miércoles | ✅ pasa | 2026-11-02 |
 | CP-09 | HU-09 | A | `ParserLocalTest` (fechas relativas) | "gasto 10 almuerzo ayer" → fecha de ayer, sin IA | ✅ pasa | 2026-11-02 |
+| CP-10 | HU-09 | A | `CorreccionTest`, `ConversorItemsTest` | "corrige: hora 10:00" se aplica sin IA; un ítem incompleto explica qué falta | ✅ pasa | 2026-11-02 |
 
 ## Transacciones
 
@@ -24,7 +25,7 @@ Entorno: Windows 11 · JDK 21 · SQL Server 2025 Developer · IntelliJ IDEA 2025
 |---|---|---|---|---|---|---|
 | CT-01 | `ConexionBD.enTransaccion` | A | `ConexionBDTest.siLaSegundaInsercionFallaLaPrimeraNoQuedaGuardada` | Nada guardado; la conexión vuelve a `autoCommit` | ✅ pasa | 2026-11-02 |
 | CT-02 | Actividad con recurrencia | A | `TransaccionActividadTest.siFallaLaActividadNoQuedaGuardadaLaRecurrencia` | Falla la actividad → la recurrencia tampoco queda | ✅ pasa | 2026-11-02 |
-| CT-03 | Confirmar varios ítems del bot | A | Pendiente (Sprint 2 del bot) | Si falla el 3.er ítem, no queda ninguno | — | — |
+| CT-03 | Confirmar varios ítems del bot | A | `RegistradorBotTest.siFallaElTercerItemNoQuedaNinguno`: examen + tarea + gasto con monto que no cabe en `DECIMAL(10,2)` | Si falla el 3.er ítem, no queda ninguno | ✅ pasa | 2026-11-02 |
 | CT-04 | Pago de deuda | A | Pendiente (Sprint 3) | Un error a mitad del pago no deja nada a medias | — | — |
 
 ## No funcionales (mediciones)
