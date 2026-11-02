@@ -39,7 +39,6 @@ StudentSync/                     ← raíz del repositorio (público)
 ├── core/ desktop/ bot/          ← código fuente Java (equivale a src/; proyecto Maven multimódulo)
 ├── database/                    ← scripts .sql (DDL, datos, consultas)
 ├── db-backup/                   ← E1: StudentSync.bak  (o RUTA.txt con el enlace)
-│   └── README.md
 ├── docs/
 │   ├── GrupoN_..._ProyectoSoftware.docx   ← E3
 │   ├── GrupoN_..._ProyectoSoftware.pdf    ← E3
@@ -48,6 +47,7 @@ StudentSync/                     ← raíz del repositorio (público)
 │   │   └── exportados/*.png               ← un PNG por diagrama
 │   ├── PROYECTO.md · INSTALACION.md · ENTREGA_S15.md
 ├── CHANGELOG.md                 ← bitácora de cambios (fase de mantenimiento)
+├── RESTRICCIONES.md             ← condiciones técnicas del curso
 └── README.md                    ← secciones "Backup de la base de datos" y "Versión de IntelliJ IDEA"
 ```
 
@@ -106,7 +106,7 @@ Cada integrante modela la parte del sistema que construye. I4 es el **custodio**
 
 | Tarea | Responsable | Revisor |
 |---|---|---|
-| E1: `.bak` final + `db-backup/README.md` + **prueba de restauración en otra PC** | **I3** | I5 |
+| E1: `.bak` final + sección "Backup de la base de datos" del README + **prueba de restauración en otra PC** | **I3** | I5 |
 | E2: repo público, README final (backup, versión de IntelliJ, cómo ejecutar), revisar que no haya secretos en el historial | **I1** | I2 |
 | Transacciones (`commit`/`rollback`) en confirmar captura y en pagar gasto fijo | **I3** (DAO) + **I2** (bot) | I1 |
 | `.jar` ejecutable (plugin *maven-shade* con `Launcher`) | **I3** | I4 |

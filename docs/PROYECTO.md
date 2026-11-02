@@ -200,7 +200,7 @@ StudentSync/
 │   └── 03_consultas.sql         ← JOIN, GROUP BY, UPDATE con regla de negocio (Guía 2)
 ├── docs/PROYECTO.md             ← este documento
 ├── docs/equipo/                 ← fichas I1–I5, contratos y bitácoras técnicas
-├── AGENTS.md / CLAUDE.md        ← contexto para los agentes de IA del equipo
+├── RESTRICCIONES.md             ← condiciones técnicas del curso (versiones, programas, reglas)
 ├── core/     edu.uni.studentsync.{modelo, datos, seguridad, config}
 ├── desktop/  edu.uni.studentsync.desktop.{controlador} + resources/.../vista/*.fxml
 └── bot/      edu.uni.studentsync.bot.{telegram, ia, interpretacion}
@@ -340,7 +340,7 @@ Reglas:
 
 ## 10. Ruta de ejecución por sprints
 
-> **Fuente actualizada de tareas:** las fichas por integrante en [`docs/equipo/`](equipo/README.md) (tareas, archivos propios y criterios de aceptación) y las firmas compartidas en [`CONTRATOS.md`](equipo/CONTRATOS.md). Si esta sección y una ficha difieren, manda la ficha.
+> **Fuente actualizada de tareas:** las fichas por integrante en [`docs/equipo/`](equipo/) (tareas, archivos propios y criterios de aceptación) y las firmas compartidas en [`CONTRATOS.md`](equipo/CONTRATOS.md). Si esta sección y una ficha difieren, manda la ficha.
 
 Sprints de **2 semanas** (el Sprint 0 dura 1 semana). Las fechas son una propuesta desde el 28/10/2026 y se **ajustan al calendario real del ciclo** para que el Sprint 4 termine antes de la sustentación (semana 15).
 
