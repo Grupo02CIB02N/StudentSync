@@ -17,7 +17,6 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +35,7 @@ public class GastosFijosController {
     @FXML private TableColumn<GastoFijo, String> colCategoria;
     @FXML private TableColumn<GastoFijo, String> colDia;
     @FXML private TableColumn<GastoFijo, String> colProximo;
+    @FXML private TableColumn<GastoFijo, String> colFaltan;
     @FXML private TableColumn<GastoFijo, String> colMonto;
 
     private final GastoFijoDAO dao = new GastoFijoDAO();
@@ -43,11 +43,18 @@ public class GastosFijosController {
 
     @FXML
     private void initialize() {
+        lblMensaje.managedProperty().bind(lblMensaje.textProperty().isNotEmpty());
         colDescripcion.setCellValueFactory(c -> Interfaz.texto(c.getValue().getDescripcion()));
-        colCategoria.setCellValueFactory(c -> Interfaz.texto(categorias.getOrDefault(c.getValue().getIdCategoria(), "—")));
-        colDia.setCellValueFactory(c -> Interfaz.texto(c.getValue().getDiaPago()));
-        colProximo.setCellValueFactory(c -> Interfaz.texto(proximoPago(c.getValue()).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))));
+        colDescripcion.setCellFactory(Celdas.titulo());
+        colCategoria.setCellValueFactory(c -> Interfaz.texto(categorias.getOrDefault(c.getValue().getIdCategoria(), "Sin categoría")));
+        colCategoria.setCellFactory(Celdas.categoria());
+        colDia.setCellValueFactory(c -> Interfaz.texto("Día " + c.getValue().getDiaPago()));
+        colProximo.setCellValueFactory(c -> Interfaz.texto(Celdas.fecha(proximoPago(c.getValue()))));
+        colFaltan.setCellValueFactory(c -> Interfaz.texto(Celdas.faltan(proximoPago(c.getValue()), LocalDate.now())));
+        colFaltan.setCellFactory(Celdas.insignia(f -> f.equals("Hoy") || f.equals("Mañana") || f.matches("En [23] días")
+                ? "insignia-aviso" : "insignia-neutra"));
         colMonto.setCellValueFactory(c -> Interfaz.texto(Interfaz.soles(c.getValue().getMonto())));
+        colMonto.setCellFactory(Celdas.titulo());
         cargar();
     }
 
