@@ -1,0 +1,10 @@
+{
+    // Extensiones recomendadas: VS Code las sugiere al abrir la carpeta
+    "recommendations": [
+        "eamodio.gitlens",
+        "github.vscode-pull-request-github",
+        "vscjava.vscode-java-pack",
+        "redhat.vscode-xml",
+        "ms-mssql.mssql"
+    ]
+}

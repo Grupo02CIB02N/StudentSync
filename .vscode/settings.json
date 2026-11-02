@@ -1,0 +1,28 @@
+{
+    // Codificación y finales de línea coherentes con .gitattributes
+    "files.encoding": "utf8",
+    "files.insertFinalNewline": true,
+    "files.trimTrailingWhitespace": true,
+
+    // Ocultar carpetas generadas para que no estorben en el explorador
+    "files.exclude": {
+        "**/target": true,
+        "**/.idea": true,
+        "**/*.iml": true,
+        "**/.classpath": true,
+        "**/.project": true,
+        "**/.settings": true
+    },
+
+    // Git: traer cambios del equipo automáticamente y confirmar antes de sincronizar
+    "git.autofetch": true,
+    "git.confirmSync": true,
+    "git.pruneOnFetch": true,
+
+    // La app se compila y ejecuta en IntelliJ; VS Code se usa para editar y para Git
+    "java.configuration.updateBuildConfiguration": "interactive",
+
+    "[markdown]": {
+        "files.trimTrailingWhitespace": false
+    }
+}

@@ -12,7 +12,7 @@
 
 ## Pasos del primer día
 1. Instalar el entorno: [`docs/INSTALACION.md`](../INSTALACION.md).
-2. Aceptar la invitación al repositorio de GitHub y clonarlo.
+2. Aceptar la invitación al repositorio de GitHub y clonarlo: `git clone https://github.com/kevinjunhc/StudentSync.git`.
 3. Ejecutar `database/01_ddl.sql` y `database/02_datos.sql`, y crear `config.properties`.
 4. Comprobar que `mvnw test` pasa y que la app abre.
 5. Crear tu rama desde `develop`: `git checkout develop && git checkout -b feature/I3-mi-tarea` (con tu ID).

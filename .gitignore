@@ -6,18 +6,33 @@ config.properties
 target/
 *.class
 
-# IntelliJ IDEA
-.idea/workspace.xml
-.idea/shelf/
-.idea/usage.statistics.xml
-.idea/dictionaries/
+# IntelliJ IDEA: cada integrante genera su propia configuración desde los pom.xml
+.idea/
+*.iml
 *.iws
 out/
+
+# VS Code: se comparten solo las recomendaciones y ajustes del equipo
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Archivos que genera la extensión de Java de VS Code (Eclipse JDT)
+.classpath
+.project
+.settings/
+.factorypath
+bin/
 
 # Sistema operativo
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Respaldos de SQL Server: solo se versiona el backup oficial de la entrega (E1)
 *.bak
 !db-backup/*.bak
+
+# Visual Paradigm: archivos temporales y de respaldo (el .vpp sí se versiona)
+*.vpp.bak_*
+*.vpp.lck

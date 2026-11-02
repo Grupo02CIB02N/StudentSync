@@ -96,7 +96,7 @@
 ## 10. Proyecto StudentSync
 26. [ ] Clonar el repositorio (después de que Kevin lo cree y te invite):
    ```
-   git clone https://github.com/<usuario-kevin>/StudentSync.git
+   git clone https://github.com/kevinjunhc/StudentSync.git
    ```
 27. [ ] En SSMS, abrir y ejecutar `database/01_ddl.sql` y luego `database/02_datos.sql`. Verificar que `sys.tables` muestre las 11 tablas.
 28. [ ] Copiar `config.example.properties` como `config.properties` y completar `db.clave`.
