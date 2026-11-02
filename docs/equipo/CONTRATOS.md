@@ -61,7 +61,7 @@ Las clases existentes (`Usuario`, `Categoria`, `Actividad` → `Clase`/`Examen`/
 | `Integer buscarIdPorNombre(int idUsuario, Categoria.Ambito ambito, String nombre)` → `null` si no existe (sin distinguir mayúsculas) | ✅ | I2 (bot) |
 
 ### `ActividadDAO`
-Lee `tipo` y crea la subclase correcta (`Clase`, `Examen`, `Evento`). Columnas por subclase: `Clase` → `curso` (`setCurso`), `lugar` (aula), `docente`; `Examen` → `curso`, `lugar` (`setLugar`), `pesoPorcentaje`; `Evento` → `lugar`. Todas: `recordatorioMin` e `idRecurrencia` en `Actividad`.
+Lee `tipo` y crea la subclase correcta (`Clase`, `Examen`, `Evento`). Columnas por subclase: `Clase` → `curso` (`setCurso`), `lugar` (aula), `docente`; `Examen` → `curso`, `lugar` (`setLugar`), `pesoPorcentaje`; `Evento` → `lugar`. Todas: `recordatorioMin`, `idRecurrencia` y `color` (`#RRGGBB` o `null` = automático por curso; `setColor` valida el formato) en `Actividad`.
 
 | Firma | Estado | Usado por |
 |---|---|---|

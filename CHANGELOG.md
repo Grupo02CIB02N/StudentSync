@@ -3,6 +3,24 @@
 Formato: una sección por versión, con fecha y los apartados **Añadido**, **Cambiado** y **Corregido**.
 La versión `v1.0` corresponde a la entrega final (tag en `main`).
 
+## [Sin publicar] — Sprint 4 (en curso)
+
+### Añadido
+- Bot: **menú** `/menu` que separa lo que responde al instante (sin IA) de lo que usa Gemini, con la cuota que queda; botón de menú "/" en Telegram (`setMyCommands`).
+- Bot: consultas instantáneas **/hoy**, **/manana**, **/tareas** y **/saldo** (0 tokens).
+- Bot: horarios semanales desde una foto: un ítem por curso con sus días (`rep`), código de curso y **aula**; la serie empieza el primer día marcado.
+- Bot: corrección local "corrige: invierte las horas"; con algo pendiente, un texto libre se toma como corrección.
+- App: **color propio** por actividad (selector en el formulario) y color **automático por curso** (teoría y laboratorio del mismo curso comparten color).
+- App: **tema oscuro** con botón en la barra superior; se recuerda al volver a abrir la app.
+- BD: columna `Actividad.color` y migración `05_color_actividad.sql`.
+
+### Cambiado
+- Bot: las fotos y notas de voz usan `gemini.modeloArchivos` (por defecto `gemini-2.5-flash`), con techo de 2048 tokens y la resolución del modelo; el texto sigue con `gemini-2.5-flash-lite`.
+
+### Corregido
+- Bot: horas de inicio y fin invertidas (Gemini escribía los campos en orden alfabético: `hf` antes que `hi`). Se fija `propertyOrdering` y las horas se ordenan localmente.
+- Bot: un horario completo cortaba la respuesta JSON (`MalformedJsonException`); ahora se detecta `MAX_TOKENS` y se pide enviarlo por partes.
+
 ## [Sin publicar] — Sprint 3
 
 ### Añadido
