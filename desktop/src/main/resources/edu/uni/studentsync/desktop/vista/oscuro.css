@@ -34,6 +34,7 @@
 .columna-dia-hoy { -fx-background-color: #263244; }
 .linea-hora { -fx-stroke: #30353e; }
 .celda-mes:hover { -fx-background-color: #2b3340; }
+.bloque-cruce { -fx-border-color: #ff8a80; -fx-border-width: 1; -fx-border-radius: 6; }
 
 /* ---------- Resumen y Finanzas ---------- */
 .chart-pie-label { -fx-fill: #e6e9ef; }
