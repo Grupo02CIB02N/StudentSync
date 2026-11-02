@@ -27,6 +27,8 @@
 .button { -fx-background-radius: 6; -fx-cursor: hand; }
 .boton-primario { -fx-background-color: -color-primario; -fx-text-fill: white; -fx-font-weight: bold; }
 .boton-primario:hover { -fx-background-color: -color-primario-oscuro; }
+.boton-peligro { -fx-background-color: transparent; -fx-text-fill: -color-error; -fx-border-color: -color-error; -fx-border-radius: 6; }
+.boton-peligro:hover { -fx-background-color: #fdecea; }
 
 /* ---------- Tarjetas ---------- */
 .tarjeta {
@@ -61,11 +63,24 @@
 }
 .bloque-actividad .label { -fx-text-fill: white; -fx-font-size: 11px; }
 .bloque-titulo { -fx-font-weight: bold; }
+.celda-mes { -fx-border-color: -color-borde; -fx-border-width: 0 0 1 1; -fx-padding: 4; -fx-cursor: hand; }
+.celda-mes:hover { -fx-background-color: #f2f6fc; }
 
 /* ---------- Finanzas ---------- */
 .fila-excedida { -fx-background-color: #fdecea; }
 .fila-excedida:selected { -fx-background-color: -color-primario; }
 .tab-pane .tab { -fx-padding: 4 14; }
+
+/* ---------- Vincular Telegram ---------- */
+.codigo-vinculo {
+    -fx-font-family: "Consolas", "Monospaced";
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-primario;
+    -fx-background-color: #eef3fb;
+    -fx-background-radius: 8;
+    -fx-padding: 10 18;
+}
 
 /* ---------- Tareas ---------- */
 .panel-tareas { -fx-background-color: -color-superficie; -fx-padding: 12; -fx-spacing: 8; -fx-border-color: -color-borde; -fx-border-width: 0 0 0 1; }
