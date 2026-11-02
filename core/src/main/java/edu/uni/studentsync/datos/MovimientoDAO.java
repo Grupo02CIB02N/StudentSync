@@ -15,7 +15,9 @@ import java.sql.Statement;
 import java.sql.Types;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Acceso a la tabla Movimiento. Sirve de ejemplo de referencia para los demás DAO
@@ -66,6 +68,27 @@ public class MovimientoDAO {
                     lista.add(leer(rs, idUsuario));
                 }
                 return lista;
+            }
+        }
+    }
+
+    /** Total gastado por categoría en el mes, de mayor a menor ("Sin categoría" para los gastos sin una). */
+    public Map<String, BigDecimal> gastoPorCategoria(int idUsuario, YearMonth mes) throws SQLException {
+        String sql = "SELECT COALESCE(c.nombre, N'Sin categoría') AS categoria, SUM(m.monto) AS total "
+                + "FROM Movimiento m LEFT JOIN Categoria c ON c.idCategoria = m.idCategoria "
+                + "WHERE m.idUsuario = ? AND m.tipo = 'Gasto' AND m.fecha >= ? AND m.fecha < ? "
+                + "GROUP BY COALESCE(c.nombre, N'Sin categoría') ORDER BY total DESC";
+        Connection con = ConexionBD.obtener();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idUsuario);
+            ps.setDate(2, Date.valueOf(mes.atDay(1)));
+            ps.setDate(3, Date.valueOf(mes.plusMonths(1).atDay(1)));
+            try (ResultSet rs = ps.executeQuery()) {
+                Map<String, BigDecimal> totales = new LinkedHashMap<>();
+                while (rs.next()) {
+                    totales.put(rs.getString("categoria"), rs.getBigDecimal("total"));
+                }
+                return totales;
             }
         }
     }
