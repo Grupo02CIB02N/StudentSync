@@ -2,21 +2,25 @@ package edu.uni.studentsync.desktop.controlador;
 
 import edu.uni.studentsync.datos.ActividadDAO;
 import edu.uni.studentsync.datos.CategoriaDAO;
+import edu.uni.studentsync.datos.RecurrenciaDAO;
 import edu.uni.studentsync.desktop.MainApp;
 import edu.uni.studentsync.desktop.Sesion;
 import edu.uni.studentsync.modelo.Actividad;
 import edu.uni.studentsync.modelo.Categoria;
+import edu.uni.studentsync.modelo.Recurrencia;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.HPos;
-import javafx.scene.control.Alert;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.RowConstraints;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Line;
 
@@ -33,32 +37,42 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 
-/** Controlador de Horarios.fxml: vista semanal de actividades (HU-03, HU-04). */
+/** Controlador de Horarios.fxml: vistas semanal y mensual de actividades (HU-03, HU-04). */
 public class HorariosController {
 
     private static final int HORA_INICIO = 6;
     private static final int HORA_FIN = 24;
     private static final double ALTO_HORA = 44;
+    private static final int MAX_POR_DIA_EN_MES = 3;
     private static final String COLOR_POR_DEFECTO = "#4A6FA5";
     private static final Locale ES = Locale.of("es", "PE");
     private static final String[] DIAS = {"Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"};
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
 
-    @FXML private Label lblSemana;
+    @FXML private Label lblPeriodo;
     @FXML private ScrollPane scroll;
     @FXML private GridPane gridSemana;
+    @FXML private GridPane gridMes;
+    @FXML private ToggleButton tgSemana;
+    @FXML private ToggleButton tgMes;
 
     private final Map<Integer, String> colores = new HashMap<>();
-    private LocalDate lunes = lunesDe(LocalDate.now());
+    /** Día de referencia: la vista semanal muestra su semana y la mensual su mes. */
+    private LocalDate referencia = LocalDate.now();
 
     @FXML
     private void initialize() {
         gridSemana.getColumnConstraints().add(new ColumnConstraints(48));
         for (int i = 0; i < 7; i++) {
-            ColumnConstraints c = new ColumnConstraints(90, 120, Double.MAX_VALUE);
-            c.setHgrow(Priority.ALWAYS);
-            gridSemana.getColumnConstraints().add(c);
+            gridSemana.getColumnConstraints().add(columnaFlexible());
+            gridMes.getColumnConstraints().add(columnaFlexible());
+        }
+        for (int i = 0; i < 7; i++) { // cabecera + 6 semanas
+            RowConstraints fila = i == 0 ? new RowConstraints() : new RowConstraints(80, 100, Double.MAX_VALUE);
+            fila.setVgrow(i == 0 ? Priority.NEVER : Priority.ALWAYS);
+            gridMes.getRowConstraints().add(fila);
         }
         cargar();
         // empieza mostrando las 8:00 (se aplica cuando la vista ya tiene tamaño)
@@ -70,54 +84,87 @@ public class HorariosController {
         });
     }
 
-    @FXML private void onHoy()             { lunes = lunesDe(LocalDate.now()); cargar(); }
-    @FXML private void onSemanaAnterior()  { lunes = lunes.minusWeeks(1); cargar(); }
-    @FXML private void onSemanaSiguiente() { lunes = lunes.plusWeeks(1); cargar(); }
+    private boolean vistaMes() { return tgMes.isSelected(); }
+
+    @FXML
+    private void onCambiarVista() {
+        if (!tgSemana.isSelected() && !tgMes.isSelected()) {
+            tgSemana.setSelected(true); // siempre hay una vista elegida
+        }
+        scroll.setVisible(!vistaMes());
+        scroll.setManaged(!vistaMes());
+        gridMes.setVisible(vistaMes());
+        gridMes.setManaged(vistaMes());
+        cargar();
+    }
+
+    @FXML private void onHoy()       { referencia = LocalDate.now(); cargar(); }
+    @FXML private void onAnterior()  { referencia = vistaMes() ? referencia.minusMonths(1) : referencia.minusWeeks(1); cargar(); }
+    @FXML private void onSiguiente() { referencia = vistaMes() ? referencia.plusMonths(1) : referencia.plusWeeks(1); cargar(); }
 
     @FXML
     private void onNuevaActividad() {
-        LocalDate hoy = LocalDate.now();
-        LocalDate fecha = hoy.isBefore(lunes) || hoy.isAfter(lunes.plusDays(6)) ? lunes : hoy;
+        abrirFormulario("Nueva actividad", f -> f.preparar(referencia));
+    }
+
+    /** Abre el formulario con los datos guardados de la actividad (si es una serie, toda la serie). */
+    private void editar(Actividad ocurrencia) {
+        int idUsuario = Sesion.getUsuario().getIdUsuario();
         try {
-            ActividadFormController form = MainApp.abrirDialogo(gridSemana.getScene().getWindow(), "ActividadForm.fxml",
-                    "Nueva actividad", (ActividadFormController f) -> f.preparar(fecha));
+            Actividad original = new ActividadDAO().buscar(idUsuario, ocurrencia.getIdActividad());
+            if (original == null) {
+                cargar();
+                return;
+            }
+            Recurrencia r = new RecurrenciaDAO().buscarPorActividad(idUsuario, original.getIdActividad());
+            abrirFormulario("Editar actividad", f -> f.prepararEdicion(original, r));
+        } catch (SQLException ex) {
+            Interfaz.error("No se pudo abrir la actividad.", ex);
+        }
+    }
+
+    private void abrirFormulario(String titulo, Consumer<ActividadFormController> preparar) {
+        try {
+            ActividadFormController form = MainApp.abrirDialogo(gridSemana.getScene().getWindow(), "ActividadForm.fxml", titulo, preparar);
             if (form.isGuardado()) {
                 cargar();
             }
         } catch (IOException ex) {
-            error("No se pudo abrir el formulario.", ex);
+            Interfaz.error("No se pudo abrir el formulario.", ex);
         }
     }
 
-    /** Vuelve a dibujar la semana con las actividades del usuario. */
+    /** Vuelve a dibujar la vista elegida con las actividades del usuario. */
     private void cargar() {
-        LocalDate domingo = lunes.plusDays(6);
-        lblSemana.setText(lunes.getDayOfMonth() + " – " + domingo.format(DateTimeFormatter.ofPattern("d MMM yyyy", ES)));
+        LocalDate desde = vistaMes() ? lunesDe(referencia.withDayOfMonth(1)) : lunesDe(referencia);
+        LocalDate hasta = desde.plusDays(vistaMes() ? 42 : 7);
         int idUsuario = Sesion.getUsuario().getIdUsuario();
         try {
             colores.clear();
             new CategoriaDAO().listar(idUsuario, Categoria.Ambito.Actividad).forEach(c -> colores.put(c.getIdCategoria(), c.getColor()));
-            List<Actividad> actividades = new ActividadDAO().listarEntre(idUsuario, lunes.atStartOfDay(), lunes.plusDays(7).atStartOfDay());
-            dibujarSemana(actividades);
+            List<Actividad> actividades = new ActividadDAO().listarEntre(idUsuario, desde.atStartOfDay(), hasta.atStartOfDay());
+            if (vistaMes()) {
+                String mes = referencia.format(DateTimeFormatter.ofPattern("MMMM yyyy", ES));
+                lblPeriodo.setText(Character.toUpperCase(mes.charAt(0)) + mes.substring(1));
+                dibujarMes(desde, actividades);
+            } else {
+                lblPeriodo.setText(desde.getDayOfMonth() + " – " + desde.plusDays(6).format(DateTimeFormatter.ofPattern("d MMM yyyy", ES)));
+                dibujarSemana(desde, actividades);
+            }
         } catch (SQLException ex) {
-            error("No se pudieron cargar las actividades.", ex);
+            Interfaz.error("No se pudieron cargar las actividades.", ex);
         }
     }
 
-    private void dibujarSemana(List<Actividad> actividades) {
+    // ---------------------------------------------------------------- vista semanal
+
+    private void dibujarSemana(LocalDate lunes, List<Actividad> actividades) {
         gridSemana.getChildren().clear();
         gridSemana.add(columnaHoras(), 0, 1);
-        LocalDate hoy = LocalDate.now();
         for (int i = 0; i < 7; i++) {
             LocalDate dia = lunes.plusDays(i);
-            Label cabecera = new Label(DIAS[i] + " " + dia.getDayOfMonth());
-            cabecera.getStyleClass().add("dia-cabecera");
-            if (dia.equals(hoy)) {
-                cabecera.getStyleClass().add("dia-hoy");
-            }
-            GridPane.setHalignment(cabecera, HPos.CENTER);
-            gridSemana.add(cabecera, i + 1, 0);
-            gridSemana.add(columnaDia(dia, actividades, dia.equals(hoy)), i + 1, 1);
+            gridSemana.add(cabecera(DIAS[i] + " " + dia.getDayOfMonth(), dia.equals(LocalDate.now())), i + 1, 0);
+            gridSemana.add(columnaDia(dia, actividades), i + 1, 1);
         }
     }
 
@@ -135,11 +182,11 @@ public class HorariosController {
     }
 
     /** Columna de un día: líneas de cada hora y un bloque por actividad, en carriles si se cruzan. */
-    private Pane columnaDia(LocalDate dia, List<Actividad> actividades, boolean esHoy) {
+    private Pane columnaDia(LocalDate dia, List<Actividad> actividades) {
         Pane columna = new Pane();
         columna.setPrefHeight(alto());
         columna.getStyleClass().add("columna-dia");
-        if (esHoy) {
+        if (dia.equals(LocalDate.now())) {
             columna.getStyleClass().add("columna-dia-hoy");
         }
         for (int h = 0; h < HORA_FIN - HORA_INICIO; h++) {
@@ -148,7 +195,7 @@ public class HorariosController {
             linea.getStyleClass().add("linea-hora");
             columna.getChildren().add(linea);
         }
-        List<Actividad> delDia = actividades.stream().filter(a -> a.getInicio().toLocalDate().equals(dia)).toList();
+        List<Actividad> delDia = delDia(actividades, dia);
         List<Integer> carriles = asignarCarriles(delDia);
         int totalCarriles = carriles.stream().mapToInt(c -> c + 1).max().orElse(1);
         for (int i = 0; i < delDia.size(); i++) {
@@ -183,15 +230,92 @@ public class HorariosController {
         titulo.getStyleClass().add("bloque-titulo");
         Label horas = new Label(a.getInicio().format(FORMATO_HORA) + "–" + a.getFin().format(FORMATO_HORA));
         VBox bloque = new VBox(titulo, horas);
-        bloque.getStyleClass().add("bloque-actividad");
-        // el color viene de la BD, validado por el CHECK de Categoria (#RRGGBB)
-        bloque.setStyle("-fx-background-color: " + colores.getOrDefault(a.getIdCategoria(), COLOR_POR_DEFECTO) + ";");
+        pintar(bloque, a);
         bloque.setLayoutY(desde * ALTO_HORA / 60);
         bloque.setPrefHeight(Math.max(18, (hasta - desde) * ALTO_HORA / 60 - 2));
         bloque.prefWidthProperty().bind(columna.widthProperty().divide(totalCarriles).subtract(4));
         bloque.layoutXProperty().bind(columna.widthProperty().divide(totalCarriles).multiply(carril).add(2));
-        Tooltip.install(bloque, new Tooltip(a.resumen() + (a.esRecurrente() ? "\n(se repite)" : "")));
         return bloque;
+    }
+
+    // ---------------------------------------------------------------- vista mensual
+
+    /** Calendario de 6 semanas; un clic en un día abre su semana. */
+    private void dibujarMes(LocalDate primerLunes, List<Actividad> actividades) {
+        gridMes.getChildren().clear();
+        for (int i = 0; i < 7; i++) {
+            gridMes.add(cabecera(DIAS[i], false), i, 0);
+        }
+        for (int celda = 0; celda < 42; celda++) {
+            LocalDate dia = primerLunes.plusDays(celda);
+            gridMes.add(celdaMes(dia, delDia(actividades, dia)), celda % 7, celda / 7 + 1);
+        }
+    }
+
+    private VBox celdaMes(LocalDate dia, List<Actividad> delDia) {
+        Label numero = new Label(String.valueOf(dia.getDayOfMonth()));
+        numero.getStyleClass().add(dia.getMonth() == referencia.getMonth() ? "dia-cabecera" : "texto-suave");
+        if (dia.equals(LocalDate.now())) {
+            numero.getStyleClass().add("dia-hoy");
+        }
+        VBox celda = new VBox(2, numero);
+        celda.getStyleClass().add("celda-mes");
+        for (int i = 0; i < Math.min(MAX_POR_DIA_EN_MES, delDia.size()); i++) {
+            Actividad a = delDia.get(i);
+            VBox item = new VBox(new Label(a.getInicio().format(FORMATO_HORA) + " " + a.getTitulo()));
+            pintar(item, a);
+            celda.getChildren().add(item);
+        }
+        if (delDia.size() > MAX_POR_DIA_EN_MES) {
+            Label mas = new Label("+" + (delDia.size() - MAX_POR_DIA_EN_MES) + " más");
+            mas.getStyleClass().add("texto-suave");
+            celda.getChildren().add(mas);
+        }
+        // los clics sobre una actividad los consume pintar(); el resto de la celda abre su semana
+        celda.setOnMouseClicked(e -> {
+            if (e.getClickCount() == 1) {
+                referencia = dia;
+                tgSemana.setSelected(true);
+                onCambiarVista();
+            }
+        });
+        return celda;
+    }
+
+    // ---------------------------------------------------------------- comunes
+
+    /** Color de la categoría, resumen al pasar el mouse y doble clic para editar. */
+    private void pintar(VBox bloque, Actividad a) {
+        bloque.getStyleClass().add("bloque-actividad");
+        // el color viene de la BD, validado por el CHECK de Categoria (#RRGGBB)
+        bloque.setStyle("-fx-background-color: " + colores.getOrDefault(a.getIdCategoria(), COLOR_POR_DEFECTO) + ";");
+        Tooltip.install(bloque, new Tooltip(a.resumen() + (a.esRecurrente() ? "\n(se repite)" : "") + "\nDoble clic para editar"));
+        bloque.setOnMouseClicked(e -> {
+            if (e.getClickCount() == 2) {
+                editar(a);
+            }
+            e.consume();
+        });
+    }
+
+    private static Node cabecera(String texto, boolean esHoy) {
+        Label cabecera = new Label(texto);
+        cabecera.getStyleClass().add("dia-cabecera");
+        if (esHoy) {
+            cabecera.getStyleClass().add("dia-hoy");
+        }
+        GridPane.setHalignment(cabecera, HPos.CENTER);
+        return cabecera;
+    }
+
+    private static List<Actividad> delDia(List<Actividad> actividades, LocalDate dia) {
+        return actividades.stream().filter(a -> a.getInicio().toLocalDate().equals(dia)).toList();
+    }
+
+    private static ColumnConstraints columnaFlexible() {
+        ColumnConstraints c = new ColumnConstraints(90, 120, Double.MAX_VALUE);
+        c.setHgrow(Priority.ALWAYS);
+        return c;
     }
 
     private static double minutosDesdeInicio(LocalDateTime momento) {
@@ -201,9 +325,4 @@ public class HorariosController {
     private static double alto() { return (HORA_FIN - HORA_INICIO) * ALTO_HORA; }
 
     private static LocalDate lunesDe(LocalDate fecha) { return fecha.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)); }
-
-    private void error(String mensaje, Exception ex) {
-        ex.printStackTrace(); // el detalle va a la consola, no a la pantalla
-        new Alert(Alert.AlertType.ERROR, mensaje).showAndWait();
-    }
 }
