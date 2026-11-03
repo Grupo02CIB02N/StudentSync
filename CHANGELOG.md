@@ -6,7 +6,7 @@ La versión `v1.0` corresponde a la entrega final (tag en `main`).
 ## [Sin publicar] — Sprint 4 (en curso)
 
 ### Añadido
-- App: **identidad de marca**: logotipo de StudentSync (negro en tema claro, blanco en oscuro) y colores del logo (#00AEC4, #00E4EB) en toda la interfaz.
+- App: **identidad de marca**: logotipo de StudentSync (negro en tema claro, blanco en oscuro) y colores del logo (#00AEC4, #00E4EB) en toda la interfaz; la "S" del logo como icono de las ventanas.
 - App: **cruces de horario** (aporte de seb19, PR #1): las actividades que se superponen se dividen en dos carriles y se resaltan en rojo con aviso.
 - App: **interfaz moderna**: barra lateral con iconos y avatar, Login y Registro en dos paneles, tarjetas con indicadores, Resumen con gráfico de dona y tablas con insignias de color, montos con signo y barras de avance (Deudas y Presupuestos). Iconos SVG de JavaFX, sin librerías nuevas.
 - Bot: **menú** `/menu` que separa lo que responde al instante (sin IA) de lo que usa Gemini, con la cuota que queda; botón de menú "/" en Telegram (`setMyCommands`).

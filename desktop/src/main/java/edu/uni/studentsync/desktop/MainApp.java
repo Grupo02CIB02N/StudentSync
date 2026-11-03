@@ -7,6 +7,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
+import javafx.scene.image.Image;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -21,6 +22,7 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
+        conIcono(stage);
         mostrarLogin(stage);
         stage.show();
     }
@@ -57,7 +59,13 @@ public class MainApp extends Application {
         DialogPane panel = dialogo.getDialogPane();
         panel.getStylesheets().add(MainApp.class.getResource(RUTA_VISTAS + "estilos.css").toExternalForm());
         Tema.aplicar(panel);
+        conIcono((Stage) panel.getScene().getWindow());
         return dialogo;
+    }
+
+    /** Pone el icono de StudentSync (la "S" del logotipo) en la barra de título y la barra de tareas. */
+    private static void conIcono(Stage stage) {
+        stage.getIcons().setAll(new Image(MainApp.class.getResource(RUTA_VISTAS + "img/icono.png").toExternalForm()));
     }
 
     /**
@@ -70,6 +78,7 @@ public class MainApp extends Application {
         T controlador = loader.getController();
         preparar.accept(controlador);
         Stage dialogo = new Stage();
+        conIcono(dialogo);
         dialogo.initOwner(duenio);
         dialogo.initModality(Modality.WINDOW_MODAL);
         dialogo.setTitle(titulo);
