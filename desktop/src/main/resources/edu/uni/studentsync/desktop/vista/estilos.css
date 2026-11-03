@@ -3,9 +3,16 @@
    oscuro.css solo redefine esas variables. Las vistas usan clases y no redefinen colores. */
 
 .root {
-    -color-primario: #5B5BD6;
-    -color-primario-oscuro: #4646C2;
-    -color-primario-suave: #ECECFD;
+    /* Colores de marca (los del logotipo): #00AEC4 y #00E4EB.
+       -color-primario rellena (botones, barras, foco); -color-primario-texto es su versión
+       más profunda para textos e iconos sobre fondo claro, y -color-sobre-primario es el
+       texto que va encima de un relleno turquesa (oscuro, para que se lea bien). */
+    -color-primario: #00AEC4;
+    -color-primario-oscuro: #0098AD;
+    -color-primario-suave: #E0F7FA;
+    -color-primario-texto: #00788A;
+    -color-sobre-primario: #05262C;
+    -color-acento: #00E4EB;
     -color-fondo: #F4F6FB;
     -color-superficie: #FFFFFF;
     -color-superficie-alt: #F6F7FB;
@@ -52,7 +59,7 @@
 .monto-positivo { -fx-text-fill: -color-exito; -fx-font-size: 22px; -fx-font-weight: bold; }
 .monto-negativo { -fx-text-fill: -color-error; -fx-font-size: 22px; -fx-font-weight: bold; }
 .monto-grande { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -color-texto; }
-.hyperlink { -fx-text-fill: -color-primario; -fx-border-color: transparent; -fx-padding: 0; }
+.hyperlink { -fx-text-fill: -color-primario-texto; -fx-border-color: transparent; -fx-padding: 0; }
 
 /* ---------- Iconos (SVGPath de 24 x 24) ---------- */
 .icono { -fx-fill: -color-texto-suave; }
@@ -71,9 +78,9 @@
 .button:hover, .toggle-button:hover { -fx-background-color: -color-superficie-alt; }
 .button:focused, .toggle-button:focused { -fx-border-color: -color-primario; }
 .button .icono, .toggle-button .icono { -fx-fill: -color-texto; }
-.boton-primario { -fx-background-color: -color-primario; -fx-border-color: -color-primario; -fx-text-fill: white; -fx-font-weight: bold; }
+.boton-primario { -fx-background-color: -color-primario; -fx-border-color: -color-primario; -fx-text-fill: -color-sobre-primario; -fx-font-weight: bold; }
 .boton-primario:hover { -fx-background-color: -color-primario-oscuro; }
-.boton-primario .icono { -fx-fill: white; }
+.boton-primario .icono { -fx-fill: -color-sobre-primario; }
 .boton-peligro { -fx-text-fill: -color-error; }
 .boton-peligro .icono { -fx-fill: -color-error; }
 .boton-peligro:hover { -fx-background-color: -color-error-suave; -fx-border-color: -color-error-suave; }
@@ -113,7 +120,7 @@
 .combo-box-popup > .list-view, .context-menu { -fx-background-color: -color-superficie; -fx-background-radius: 8; }
 .check-box > .box { -fx-background-radius: 5; -fx-border-color: -color-borde; -fx-border-radius: 5; -fx-background-color: -color-superficie; }
 .check-box:selected > .box { -fx-background-color: -color-primario; -fx-border-color: -color-primario; }
-.check-box:selected > .box > .mark { -fx-background-color: white; }
+.check-box:selected > .box > .mark { -fx-background-color: -color-sobre-primario; }
 .campo-etiqueta { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -color-texto-suave; }
 
 /* ---------- Tarjetas ---------- */
@@ -133,7 +140,7 @@
 .kpi-icono { -fx-background-radius: 12; -fx-min-width: 44; -fx-min-height: 44; -fx-max-width: 44; -fx-max-height: 44; }
 .kpi-icono .icono { -fx-scale-x: 1.05; -fx-scale-y: 1.05; }
 .kpi-primario { -fx-background-color: -color-primario-suave; }
-.kpi-primario .icono { -fx-fill: -color-primario; }
+.kpi-primario .icono { -fx-fill: -color-primario-texto; }
 .kpi-exito { -fx-background-color: -color-exito-suave; }
 .kpi-exito .icono { -fx-fill: -color-exito; }
 .kpi-error { -fx-background-color: -color-error-suave; }
@@ -228,7 +235,7 @@
 }
 .tab-pane .tab:selected { -fx-border-color: -color-primario; }
 .tab-pane .tab .tab-label { -fx-text-fill: -color-texto-suave; -fx-font-weight: bold; }
-.tab-pane .tab:selected .tab-label { -fx-text-fill: -color-primario; }
+.tab-pane .tab:selected .tab-label { -fx-text-fill: -color-primario-texto; }
 .tab-pane .tab:selected .focus-indicator { -fx-border-color: transparent; }
 .tab-pane > .tab-content-area { -fx-background-color: transparent; -fx-padding: 0; }
 
@@ -245,13 +252,9 @@
     -fx-padding: 20 12;
     -fx-spacing: 4;
 }
-.marca-logo {
-    -fx-background-color: linear-gradient(to bottom right, #6366F1, #A855F7);
-    -fx-background-radius: 10;
-    -fx-min-width: 34; -fx-min-height: 34; -fx-max-width: 34; -fx-max-height: 34;
-}
-.marca-logo .label { -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 17px; }
-.marca-nombre { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -color-texto; }
+/* Logotipo: versión con texto negro en el tema claro; oscuro.css la cambia por la blanca */
+.logo { -fx-image: url("img/logo-negro.png"); }
+.logo-blanco { -fx-image: url("img/logo-blanco.png"); }
 .seccion-nav { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -color-texto-suave; -fx-padding: 14 12 4 12; }
 .boton-nav {
     -fx-background-color: transparent;
@@ -265,12 +268,12 @@
 .boton-nav .icono { -fx-fill: -color-texto-suave; }
 .boton-nav:hover, .boton-nav:selected { -fx-background-color: -color-superficie-alt; }
 .boton-nav:focused { -fx-border-color: transparent; }
-.boton-nav-activo, .boton-nav-activo:hover { -fx-background-color: -color-primario-suave; -fx-text-fill: -color-primario; }
-.boton-nav-activo .icono { -fx-fill: -color-primario; }
+.boton-nav-activo, .boton-nav-activo:hover { -fx-background-color: -color-primario-suave; -fx-text-fill: -color-primario-texto; }
+.boton-nav-activo .icono { -fx-fill: -color-primario-texto; }
 .avatar {
     -fx-background-color: -color-primario-suave;
     -fx-background-radius: 999;
-    -fx-text-fill: -color-primario;
+    -fx-text-fill: -color-primario-texto;
     -fx-font-weight: bold;
     -fx-alignment: center;
     -fx-min-width: 36; -fx-min-height: 36; -fx-max-width: 36; -fx-max-height: 36;
@@ -279,15 +282,16 @@
 
 /* ---------- Login y Registro ---------- */
 .panel-marca {
-    -fx-background-color: linear-gradient(to bottom right, #4F46E5, #9333EA);
+    -fx-background-color: linear-gradient(to bottom right, #0B1D2A, #0A3440);
+    -fx-border-color: transparent -color-acento transparent transparent;
+    -fx-border-width: 0 3 0 0;
     -fx-padding: 48 40;
     -fx-spacing: 14;
 }
 .panel-marca .label { -fx-text-fill: white; }
-.panel-marca .icono { -fx-fill: white; }
+.panel-marca .icono { -fx-fill: -color-acento; }
 .panel-marca-titulo { -fx-font-size: 30px; -fx-font-weight: bold; }
 .panel-marca-texto { -fx-font-size: 14px; -fx-opacity: 0.85; }
-.panel-marca .marca-logo { -fx-background-color: rgba(255, 255, 255, 0.18); }
 .panel-formulario { -fx-background-color: -color-superficie; -fx-padding: 40 48; -fx-spacing: 10; }
 .boton-ancho { -fx-padding: 10 14; }
 
@@ -302,14 +306,14 @@
     -fx-min-width: 46; -fx-max-width: 46; -fx-padding: 4 0;
     -fx-alignment: center;
 }
-.fecha-chip-dia { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -color-primario; }
-.fecha-chip-mes { -fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: -color-primario; }
+.fecha-chip-dia { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -color-primario-texto; }
+.fecha-chip-mes { -fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: -color-primario-texto; }
 .barra-color { -fx-background-radius: 3; -fx-min-width: 4; -fx-max-width: 4; }
 
 /* ---------- Horarios: vista semanal ---------- */
 .semana { -fx-background-color: -color-superficie; }
 .dia-cabecera { -fx-font-weight: bold; -fx-alignment: center; -fx-padding: 8 0; -fx-text-fill: -color-texto-suave; }
-.dia-hoy { -fx-text-fill: -color-primario; }
+.dia-hoy { -fx-text-fill: -color-primario-texto; }
 .columna-dia { -fx-border-color: transparent transparent transparent -color-borde; }
 .columna-dia-hoy { -fx-background-color: -color-primario-suave; -fx-opacity: 1; }
 .hora { -fx-text-fill: -color-texto-suave; -fx-font-size: 11px; }
@@ -332,7 +336,7 @@
     -fx-font-family: "Consolas", "Monospaced";
     -fx-font-size: 26px;
     -fx-font-weight: bold;
-    -fx-text-fill: -color-primario;
+    -fx-text-fill: -color-primario-texto;
     -fx-background-color: -color-primario-suave;
     -fx-background-radius: 12;
     -fx-padding: 12 22;

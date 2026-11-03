@@ -43,7 +43,7 @@ import java.util.Map;
 public class ResumenController {
 
     /** Colores del gráfico de dona; la leyenda usa los mismos. */
-    static final String[] PALETA_GRAFICO = {"#6366F1", "#22C55E", "#F59E0B", "#EF4444", "#06B6D4", "#A855F7", "#EC4899", "#84CC16"};
+    static final String[] PALETA_GRAFICO = {"#00AEC4", "#22C55E", "#F59E0B", "#EF4444", "#3B82F6", "#A855F7", "#EC4899", "#84CC16"};
     private static final Locale ES = Locale.of("es", "PE");
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
 
