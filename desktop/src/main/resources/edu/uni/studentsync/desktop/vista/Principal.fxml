@@ -5,19 +5,19 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane fx:id="raiz" xmlns:fx="http://javafx.com/fxml"
             fx:controller="edu.uni.studentsync.desktop.controlador.PrincipalController">
     <left>
         <VBox prefWidth="230" styleClass="barra-lateral">
-            <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 0 8 14 8;">
-                <StackPane styleClass="marca-logo"><Label text="S"/></StackPane>
-                <Label text="StudentSync" styleClass="marca-nombre"/>
+            <HBox alignment="CENTER_LEFT" style="-fx-padding: 2 8 16 10;">
+                <!-- la imagen la pone la hoja de estilos: logo negro en tema claro, blanco en oscuro -->
+                <ImageView styleClass="logo" fitHeight="28" preserveRatio="true" smooth="true"/>
             </HBox>
 
             <Label text="MENÚ" styleClass="seccion-nav"/>

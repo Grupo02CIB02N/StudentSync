@@ -2,15 +2,19 @@
    las variables de color: estilos.css ya deriva de ellas los controles de Modena y las clases propias. */
 
 .root {
-    -color-primario: #8B8CF8;
-    -color-primario-oscuro: #A5A6FA;
-    -color-primario-suave: #2C2D52;
-    -color-fondo: #12141B;
-    -color-superficie: #1B1E27;
-    -color-superficie-alt: #242834;
-    -color-borde: #2E3341;
-    -color-texto: #E8EAF2;
-    -color-texto-suave: #9AA2B4;
+    /* Marca: sobre fondo oscuro el turquesa claro (#00E4EB) se lee muy bien */
+    -color-primario: #00D3DE;
+    -color-primario-oscuro: #00E4EB;
+    -color-primario-suave: #0E3238;
+    -color-primario-texto: #3FE6EE;
+    -color-sobre-primario: #03222A;
+    -color-acento: #00E4EB;
+    -color-fondo: #0F1519;
+    -color-superficie: #172027;
+    -color-superficie-alt: #1F2A31;
+    -color-borde: #2A363E;
+    -color-texto: #E6EEF1;
+    -color-texto-suave: #93A3AD;
     -color-exito: #4ADE80;
     -color-exito-suave: #173A27;
     -color-error: #F87171;
@@ -22,7 +26,6 @@
     -color-sombra: rgba(0, 0, 0, 0.35);
 }
 
-.boton-primario { -fx-text-fill: #12141B; }
-.boton-primario .icono { -fx-fill: #12141B; }
+.logo { -fx-image: url("img/logo-blanco.png"); }
 .chart-pie-label { -fx-fill: -color-texto; }
 .bloque-cruce { -fx-border-color: #ff8a80; } /* cruce de horario: borde claro sobre fondo oscuro */

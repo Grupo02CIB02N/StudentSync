@@ -6,6 +6,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -15,10 +16,7 @@
 <HBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.RegistroController">
     <!-- Panel de marca -->
     <VBox styleClass="panel-marca" prefWidth="360" minWidth="320">
-        <HBox spacing="10" alignment="CENTER_LEFT">
-            <StackPane styleClass="marca-logo"><Label text="S"/></StackPane>
-            <Label text="StudentSync" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
-        </HBox>
+        <ImageView styleClass="logo-blanco" fitHeight="34" preserveRatio="true" smooth="true"/>
         <Region VBox.vgrow="ALWAYS"/>
         <Label text="Empieza en un minuto." styleClass="panel-marca-titulo" wrapText="true"/>
         <Label text="Crea tu cuenta y organiza tu semana, tus tareas y tus gastos desde el primer día."
