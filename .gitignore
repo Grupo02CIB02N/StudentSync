@@ -39,3 +39,6 @@ desktop.ini
 
 # Documentación interna del equipo y borradores de sustentación (se entregan por el aula virtual)
 docs/
+
+# Originales del logotipo: la aplicación usa sus copias en desktop/.../vista/img
+media/
