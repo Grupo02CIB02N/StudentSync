@@ -1,7 +1,6 @@
 package edu.uni.studentsync.desktop.controlador;
 
 import edu.uni.studentsync.modelo.Actividad;
-import edu.uni.studentsync.modelo.Clase;
 import edu.uni.studentsync.modelo.Evento;
 import org.junit.jupiter.api.Test;
 
