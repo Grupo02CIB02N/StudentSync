@@ -25,3 +25,4 @@
 .boton-primario { -fx-text-fill: #12141B; }
 .boton-primario .icono { -fx-fill: #12141B; }
 .chart-pie-label { -fx-fill: -color-texto; }
+.bloque-cruce { -fx-border-color: #ff8a80; } /* cruce de horario: borde claro sobre fondo oscuro */

@@ -173,7 +173,7 @@ public class HorariosController {
         return columna;
     }
 
-    /** Columna de un día: líneas de cada hora y un bloque por actividad, en carriles si se cruzan. */
+    /** Columna de un día: líneas de cada hora y un bloque por actividad, dividido en 2 (izq/der) si hay cruces. */
     private Pane columnaDia(LocalDate dia, List<Actividad> actividades) {
         Pane columna = new Pane();
         columna.setPrefHeight(alto());
@@ -189,9 +189,12 @@ public class HorariosController {
         }
         List<Actividad> delDia = delDia(actividades, dia);
         List<Integer> carriles = asignarCarriles(delDia);
-        int totalCarriles = carriles.stream().mapToInt(c -> c + 1).max().orElse(1);
         for (int i = 0; i < delDia.size(); i++) {
-            columna.getChildren().add(bloque(delDia.get(i), columna, carriles.get(i), totalCarriles));
+            Actividad a = delDia.get(i);
+            boolean cruce = tieneCruce(a, delDia);
+            int carril = cruce ? (carriles.get(i) % 2) : 0;
+            int totalCarriles = cruce ? 2 : 1;
+            columna.getChildren().add(bloque(a, columna, carril, totalCarriles, cruce));
         }
         return columna;
     }
@@ -215,14 +218,30 @@ public class HorariosController {
         return carriles;
     }
 
-    private VBox bloque(Actividad a, Pane columna, int carril, int totalCarriles) {
+    /** Determina si dos actividades se superponen en el tiempo. */
+    static boolean seCruzan(Actividad a, Actividad b) {
+        return a.getInicio().isBefore(b.getFin()) && b.getInicio().isBefore(a.getFin());
+    }
+
+    /** Determina si una actividad tiene cruce de horario con alguna otra de la misma lista. */
+    static boolean tieneCruce(Actividad a, List<Actividad> delDia) {
+        for (Actividad otra : delDia) {
+            if (otra != a && seCruzan(a, otra)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private VBox bloque(Actividad a, Pane columna, int carril, int totalCarriles, boolean tieneCruce) {
         double desde = Math.max(0, minutosDesdeInicio(a.getInicio()));
         double hasta = Math.min((HORA_FIN - HORA_INICIO) * 60.0, minutosDesdeInicio(a.getFin()));
-        Label titulo = new Label(a.getTitulo());
+        String prefijo = tieneCruce ? "⚠ " : "";
+        Label titulo = new Label(prefijo + a.getTitulo());
         titulo.getStyleClass().add("bloque-titulo");
         Label horas = new Label(a.getInicio().format(FORMATO_HORA) + "–" + a.getFin().format(FORMATO_HORA));
         VBox bloque = new VBox(titulo, horas);
-        pintar(bloque, a);
+        pintar(bloque, a, tieneCruce);
         bloque.setLayoutY(desde * ALTO_HORA / 60);
         bloque.setPrefHeight(Math.max(18, (hasta - desde) * ALTO_HORA / 60 - 2));
         bloque.prefWidthProperty().bind(columna.widthProperty().divide(totalCarriles).subtract(4));
@@ -254,8 +273,10 @@ public class HorariosController {
         celda.getStyleClass().add("celda-mes");
         for (int i = 0; i < Math.min(MAX_POR_DIA_EN_MES, delDia.size()); i++) {
             Actividad a = delDia.get(i);
-            VBox item = new VBox(new Label(a.getInicio().format(FORMATO_HORA) + " " + a.getTitulo()));
-            pintar(item, a);
+            boolean tieneCruce = tieneCruce(a, delDia);
+            String prefijo = tieneCruce ? "⚠ " : "";
+            VBox item = new VBox(new Label(prefijo + a.getInicio().format(FORMATO_HORA) + " " + a.getTitulo()));
+            pintar(item, a, tieneCruce);
             celda.getChildren().add(item);
         }
         if (delDia.size() > MAX_POR_DIA_EN_MES) {
@@ -276,16 +297,23 @@ public class HorariosController {
 
     // ---------------------------------------------------------------- comunes
 
-    /** Color de la actividad (propio o automático por curso), resumen al pasar el mouse y doble clic para editar. */
-    private void pintar(VBox bloque, Actividad a) {
+    /** Color de la actividad (rojo si hay cruce, propio o automático por curso), resumen al pasar el mouse y doble clic para editar. */
+    private void pintar(VBox bloque, Actividad a, boolean tieneCruce) {
         bloque.getStyleClass().add("bloque-actividad");
-        // el color viene del modelo y de la BD, validado como #RRGGBB (CHECK de Actividad)
-        String color = ColoresActividad.colorDe(a);
-        bloque.setStyle("-fx-background-color: " + color + ";");
-        if (ColoresActividad.esClaro(color)) {
-            bloque.getStyleClass().add("bloque-claro"); // texto oscuro sobre colores claros
+        String color;
+        if (tieneCruce) {
+            color = "#D32F2F"; // Rojo para alertar cruce de horario
+            bloque.getStyleClass().add("bloque-cruce");
+        } else {
+            // el color viene del modelo y de la BD, validado como #RRGGBB (CHECK de Actividad)
+            color = ColoresActividad.colorDe(a);
+            if (ColoresActividad.esClaro(color)) {
+                bloque.getStyleClass().add("bloque-claro"); // texto oscuro sobre colores claros
+            }
         }
-        Tooltip.install(bloque, new Tooltip(a.resumen() + (a.esRecurrente() ? "\n(se repite)" : "") + "\nDoble clic para editar"));
+        bloque.setStyle("-fx-background-color: " + color + ";");
+        String aviso = tieneCruce ? "⚠ ¡CRUCE DE HORARIO!\n" : "";
+        Tooltip.install(bloque, new Tooltip(aviso + a.resumen() + (a.esRecurrente() ? "\n(se repite)" : "") + "\nDoble clic para editar"));
         bloque.setOnMouseClicked(e -> {
             if (e.getClickCount() == 2) {
                 editar(a);
