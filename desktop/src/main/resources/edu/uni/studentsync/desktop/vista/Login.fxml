@@ -6,6 +6,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
@@ -14,10 +15,7 @@
 <HBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.LoginController">
     <!-- Panel de marca -->
     <VBox styleClass="panel-marca" prefWidth="400" minWidth="340">
-        <HBox spacing="10" alignment="CENTER_LEFT">
-            <StackPane styleClass="marca-logo"><Label text="S"/></StackPane>
-            <Label text="StudentSync" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
-        </HBox>
+        <ImageView styleClass="logo-blanco" fitHeight="34" preserveRatio="true" smooth="true"/>
         <Region VBox.vgrow="ALWAYS"/>
         <Label text="Tu vida universitaria, en orden." styleClass="panel-marca-titulo" wrapText="true"/>
         <Label text="Horarios, tareas y dinero en un solo lugar, con un asistente de Telegram que entiende fotos y notas de voz."
