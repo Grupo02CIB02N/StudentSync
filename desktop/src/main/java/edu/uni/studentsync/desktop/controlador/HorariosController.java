@@ -173,7 +173,7 @@ public class HorariosController {
         return columna;
     }
 
-    /** Columna de un día: líneas de cada hora y un bloque por actividad, dividido en 2 (izq/der) si hay cruces. */
+    /** Columna de un día: líneas de cada hora y un bloque por actividad, dividido en 2 (izq/der) si hay cruces (o en más, si se cruzan 3 o más). */
     private Pane columnaDia(LocalDate dia, List<Actividad> actividades) {
         Pane columna = new Pane();
         columna.setPrefHeight(alto());
@@ -192,8 +192,8 @@ public class HorariosController {
         for (int i = 0; i < delDia.size(); i++) {
             Actividad a = delDia.get(i);
             boolean cruce = tieneCruce(a, delDia);
-            int carril = cruce ? (carriles.get(i) % 2) : 0;
-            int totalCarriles = cruce ? 2 : 1;
+            int carril = cruce ? carriles.get(i) : 0;
+            int totalCarriles = cruce ? carrilesDelCruce(i, delDia, carriles) : 1;
             columna.getChildren().add(bloque(a, columna, carril, totalCarriles, cruce));
         }
         return columna;
@@ -216,6 +216,20 @@ public class HorariosController {
             carriles.add(carril);
         }
         return carriles;
+    }
+
+    /**
+     * En cuántas partes se divide el ancho para la actividad i y las que se le cruzan: 2 en el caso
+     * común (izquierda y derecha) y más solo si se cruzan 3 o más a la vez, para que ninguna quede tapada.
+     */
+    static int carrilesDelCruce(int i, List<Actividad> delDia, List<Integer> carriles) {
+        int maximo = carriles.get(i);
+        for (int j = 0; j < delDia.size(); j++) {
+            if (j != i && seCruzan(delDia.get(i), delDia.get(j))) {
+                maximo = Math.max(maximo, carriles.get(j));
+            }
+        }
+        return Math.max(2, maximo + 1);
     }
 
     /** Determina si dos actividades se superponen en el tiempo. */
