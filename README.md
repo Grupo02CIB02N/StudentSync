@@ -139,8 +139,8 @@ Desarrollado con **IntelliJ IDEA 2025.3.6.1** y **JDK 21.0.12**.
 | ID | Integrante | Rol Scrum | Parte del sistema |
 |---|---|---|---|
 | I1 | Kevin Huaripata (coordinador) | Product Owner | Núcleo, integración y repositorio |
-| I2 | *(por completar)* | Scrum Master | Bot de Telegram |
-| I3 | *(por completar)* | Desarrollador | Base de datos y DAO |
+| I2 | Sebastian Patilla| Scrum Master | Bot de Telegram |
+| I3 | Luis Inocente| Desarrollador | Base de datos y DAO |
 | I4 | *(por completar)* | Desarrollador | JavaFX: Login, Registro y Horarios |
 | I5 | *(por completar)* | Desarrollador | JavaFX: Finanzas y Resumen, IA (Gemini) |
 
