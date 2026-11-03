@@ -1,45 +1,31 @@
-/* StudentSync · tema oscuro. Se agrega encima de estilos.css (ver Tema.java) y solo cambia colores:
-   las variables de Modena (-fx-base, -fx-background...) oscurecen los controles estándar y las
-   variables propias (-color-...) las clases de estilos.css. */
+/* StudentSync · tema oscuro. Se agrega encima de estilos.css (ver Tema.java) y solo redefine
+   las variables de color: estilos.css ya deriva de ellas los controles de Modena y las clases propias. */
 
 .root {
-    -fx-base: #2b2f36;
-    -fx-background: #1e2127;
-    -fx-control-inner-background: #262a31;
-    -fx-control-inner-background-alt: #2a2f37;
-    -fx-accent: #5b82c0;
-    -fx-focus-color: #6c8fc7;
-    -fx-faint-focus-color: #6c8fc733;
-    -color-primario: #5b82c0;
-    -color-primario-oscuro: #4a6fa5;
-    -color-fondo: #1e2127;
-    -color-superficie: #262a31;
-    -color-borde: #3a404a;
-    -color-texto-suave: #a5adba;
-    -color-exito: #5cc98a;
-    -color-error: #ff8a80;
+    /* Marca: sobre fondo oscuro el turquesa claro (#00E4EB) se lee muy bien */
+    -color-primario: #00D3DE;
+    -color-primario-oscuro: #00E4EB;
+    -color-primario-suave: #0E3238;
+    -color-primario-texto: #3FE6EE;
+    -color-sobre-primario: #03222A;
+    -color-acento: #00E4EB;
+    -color-fondo: #0F1519;
+    -color-superficie: #172027;
+    -color-superficie-alt: #1F2A31;
+    -color-borde: #2A363E;
+    -color-texto: #E6EEF1;
+    -color-texto-suave: #93A3AD;
+    -color-exito: #4ADE80;
+    -color-exito-suave: #173A27;
+    -color-error: #F87171;
+    -color-error-suave: #43201F;
+    -color-aviso: #FBBF24;
+    -color-aviso-suave: #3D2F12;
+    -color-bot: #C4A5FF;
+    -color-bot-suave: #2F2547;
+    -color-sombra: rgba(0, 0, 0, 0.35);
 }
 
-/* ---------- Principal ---------- */
-.menu-bar { -fx-background-color: #23272e; }
-.barra-lateral { -fx-background-color: #23272e; }
-.barra-superior { -fx-background-color: #262a31; }
-.boton-nav { -fx-text-fill: #e6e9ef; }
-.boton-nav:hover { -fx-background-color: #313742; }
-.boton-peligro:hover { -fx-background-color: #3b2422; }
-.hyperlink { -fx-text-fill: #8fb3ff; }
-.text-input { -fx-prompt-text-fill: #7d8592; }
-
-/* ---------- Horarios ---------- */
-.columna-dia-hoy { -fx-background-color: #263244; }
-.linea-hora { -fx-stroke: #30353e; }
-.celda-mes:hover { -fx-background-color: #2b3340; }
-.bloque-cruce { -fx-border-color: #ff8a80; -fx-border-width: 1; -fx-border-radius: 6; }
-
-/* ---------- Resumen y Finanzas ---------- */
-.chart-pie-label { -fx-fill: #e6e9ef; }
-.chart-legend { -fx-background-color: transparent; }
-.fila-excedida { -fx-background-color: #3b2422; }
-
-/* ---------- Vincular Telegram ---------- */
-.codigo-vinculo { -fx-background-color: #263244; }
+.logo { -fx-image: url("img/logo-blanco.png"); }
+.chart-pie-label { -fx-fill: -color-texto; }
+.bloque-cruce { -fx-border-color: #ff8a80; } /* cruce de horario: borde claro sobre fondo oscuro */

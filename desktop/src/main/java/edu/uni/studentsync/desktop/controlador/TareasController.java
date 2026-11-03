@@ -4,26 +4,25 @@ import edu.uni.studentsync.datos.TareaDAO;
 import edu.uni.studentsync.desktop.Sesion;
 import edu.uni.studentsync.modelo.Tarea;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 
 /** Controlador de Tareas.fxml: panel de tareas con check, dentro de Horarios (HU-05). */
 public class TareasController {
 
-    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
+    @FXML private Label lblCantidad;
     @FXML private TextField txtTitulo;
     @FXML private DatePicker dpLimite;
     @FXML private Label lblMensaje;
@@ -33,7 +32,8 @@ public class TareasController {
 
     @FXML
     private void initialize() {
-        lista.setCellFactory(v -> new CeldaTarea());
+        lblMensaje.managedProperty().bind(lblMensaje.textProperty().isNotEmpty());
+        lista.setCellFactory(Celdas.lista(this::filaTarea));
         cargar();
     }
 
@@ -50,7 +50,7 @@ public class TareasController {
         } catch (IllegalArgumentException ex) {
             lblMensaje.setText(ex.getMessage());
         } catch (SQLException ex) {
-            error("No se pudo guardar la tarea.", ex);
+            Interfaz.error("No se pudo guardar la tarea.", ex);
         }
     }
 
@@ -61,14 +61,12 @@ public class TareasController {
             lblMensaje.setText("Seleccione una tarea de la lista.");
             return;
         }
-        Alert confirmar = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar la tarea \"" + t.getTitulo() + "\"?",
-                ButtonType.YES, ButtonType.NO);
-        if (confirmar.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
+        if (Interfaz.confirmar("¿Eliminar la tarea \"" + t.getTitulo() + "\"?")) {
             try {
                 tareaDAO.eliminar(Sesion.getUsuario().getIdUsuario(), t.getIdTarea());
                 cargar();
             } catch (SQLException ex) {
-                error("No se pudo eliminar la tarea.", ex);
+                Interfaz.error("No se pudo eliminar la tarea.", ex);
             }
         }
     }
@@ -76,8 +74,9 @@ public class TareasController {
     private void cargar() {
         try {
             lista.getItems().setAll(tareaDAO.listarPendientes(Sesion.getUsuario().getIdUsuario()));
+            lblCantidad.setText(String.valueOf(lista.getItems().size()));
         } catch (SQLException ex) {
-            error("No se pudieron cargar las tareas.", ex);
+            Interfaz.error("No se pudieron cargar las tareas.", ex);
         }
     }
 
@@ -86,37 +85,25 @@ public class TareasController {
             tareaDAO.marcarCompletada(Sesion.getUsuario().getIdUsuario(), t.getIdTarea(), completada);
             cargar(); // la tarea completada sale de la lista de pendientes
         } catch (SQLException ex) {
-            error("No se pudo actualizar la tarea.", ex);
+            Interfaz.error("No se pudo actualizar la tarea.", ex);
         }
     }
 
-    private void error(String mensaje, Exception ex) {
-        ex.printStackTrace(); // el detalle va a la consola, no a la pantalla
-        new Alert(Alert.AlertType.ERROR, mensaje).showAndWait();
-    }
-
-    /** Celda con casilla, título y fecha límite; las vencidas en rojo. */
-    private class CeldaTarea extends ListCell<Tarea> {
-        @Override
-        protected void updateItem(Tarea t, boolean vacia) {
-            super.updateItem(t, vacia);
-            if (vacia || t == null) {
-                setGraphic(null);
-                return;
-            }
-            CheckBox check = new CheckBox(t.getTitulo());
-            check.setWrapText(true);
-            check.setOnAction(e -> marcar(t, check.isSelected()));
-            VBox contenido = new VBox(2, check);
-            if (t.getFechaLimite() != null) {
-                Label fecha = new Label("Vence: " + t.getFechaLimite().format(FORMATO_FECHA));
-                fecha.getStyleClass().add(t.estaVencida(LocalDateTime.now()) ? "tarea-vencida" : "texto-suave");
-                contenido.getChildren().add(fecha);
-            }
-            if (t.estaVencida(LocalDateTime.now())) {
-                check.getStyleClass().add("tarea-vencida");
-            }
-            setGraphic(contenido);
+    /** Fila con casilla, título y una insignia con la fecha límite (roja si ya venció). */
+    private Node filaTarea(Tarea t) {
+        CheckBox check = new CheckBox(t.getTitulo());
+        check.setWrapText(true);
+        check.setMaxWidth(Double.MAX_VALUE);
+        check.setOnAction(e -> marcar(t, check.isSelected()));
+        HBox.setHgrow(check, Priority.ALWAYS);
+        HBox fila = new HBox(8, check);
+        fila.setAlignment(Pos.CENTER_LEFT);
+        if (t.getFechaLimite() != null) {
+            boolean vencida = t.estaVencida(LocalDateTime.now());
+            String cuando = Celdas.faltan(t.getFechaLimite().toLocalDate(), LocalDate.now());
+            fila.getChildren().add(Celdas.insignia(vencida ? "Vencida" : cuando,
+                    vencida ? "insignia-error" : cuando.equals("Hoy") || cuando.equals("Mañana") ? "insignia-aviso" : "insignia-neutra"));
         }
+        return fila;
     }
 }

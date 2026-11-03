@@ -6,11 +6,11 @@ import edu.uni.studentsync.desktop.Sesion;
 import edu.uni.studentsync.modelo.Categoria;
 import edu.uni.studentsync.modelo.Movimiento;
 import edu.uni.studentsync.modelo.Presupuesto;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
@@ -28,9 +28,10 @@ public class PresupuestosController {
     @FXML private Label lblMensaje;
     @FXML private TableView<Presupuesto> tabla;
     @FXML private TableColumn<Presupuesto, String> colCategoria;
-    @FXML private TableColumn<Presupuesto, String> colLimite;
     @FXML private TableColumn<Presupuesto, String> colGastado;
-    @FXML private TableColumn<Presupuesto, String> colUso;
+    @FXML private TableColumn<Presupuesto, String> colLimite;
+    @FXML private TableColumn<Presupuesto, Number> colUso;
+    @FXML private TableColumn<Presupuesto, String> colEstado;
 
     private final PresupuestoDAO dao = new PresupuestoDAO();
     private final YearMonth mes = YearMonth.now();
@@ -39,21 +40,20 @@ public class PresupuestosController {
     private void initialize() {
         String nombreMes = mes.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.of("es", "PE")));
         lblMes.setText("Presupuestos de " + nombreMes);
+        lblMensaje.managedProperty().bind(lblMensaje.textProperty().isNotEmpty());
         colCategoria.setCellValueFactory(c -> Interfaz.texto(c.getValue().getNombreCategoria()));
-        colLimite.setCellValueFactory(c -> Interfaz.texto(Interfaz.soles(c.getValue().getMontoLimite())));
+        colCategoria.setCellFactory(Celdas.categoria());
         colGastado.setCellValueFactory(c -> Interfaz.texto(Interfaz.soles(c.getValue().getGastado())));
-        colUso.setCellValueFactory(c -> Interfaz.texto(c.getValue().porcentajeUsado() + " %"
-                + (c.getValue().estaExcedido() ? " · excedido" : "")));
-        tabla.setRowFactory(t -> new TableRow<>() {
-            @Override
-            protected void updateItem(Presupuesto p, boolean vacia) {
-                super.updateItem(p, vacia);
-                getStyleClass().remove("fila-excedida");
-                if (!vacia && p != null && p.estaExcedido()) {
-                    getStyleClass().add("fila-excedida");
-                }
-            }
-        });
+        colGastado.setCellFactory(Celdas.titulo());
+        colLimite.setCellValueFactory(c -> Interfaz.texto(Interfaz.soles(c.getValue().getMontoLimite())));
+        colUso.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().porcentajeUsado()));
+        colUso.setCellFactory(Celdas.progreso(Celdas::claseUso));
+        colEstado.setCellValueFactory(c -> Interfaz.texto(estado(c.getValue().porcentajeUsado())));
+        colEstado.setCellFactory(Celdas.insignia(e -> switch (e) {
+            case "Excedido" -> "insignia-error";
+            case "En riesgo" -> "insignia-aviso";
+            default -> "insignia-exito";
+        }));
         cargar();
     }
 
@@ -100,5 +100,10 @@ public class PresupuestosController {
         } catch (SQLException ex) {
             Interfaz.error("No se pudieron cargar los presupuestos.", ex);
         }
+    }
+
+    /** Estado del presupuesto según el porcentaje usado (los mismos umbrales que el color de la barra). */
+    static String estado(int porcentaje) {
+        return porcentaje > 100 ? "Excedido" : porcentaje >= 80 ? "En riesgo" : "Al día";
     }
 }

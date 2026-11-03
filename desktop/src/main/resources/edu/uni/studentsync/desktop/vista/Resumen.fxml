@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import edu.uni.studentsync.desktop.Iconos?>
 <?import javafx.scene.chart.PieChart?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
@@ -7,14 +8,41 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
 
 <ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.ResumenController"
             fitToWidth="true">
-    <VBox spacing="16" style="-fx-padding: 24;">
-        <HBox spacing="12">
-            <Label text="Resumen" styleClass="titulo"/>
-            <Label fx:id="lblMes" styleClass="subtitulo"/>
+    <VBox styleClass="contenido">
+        <VBox spacing="2">
+            <Label fx:id="lblSaludo" styleClass="titulo"/>
+            <Label fx:id="lblMes" styleClass="texto-suave"/>
+        </VBox>
+
+        <!-- Indicadores del mes -->
+        <HBox spacing="16">
+            <HBox styleClass="tarjeta, kpi" HBox.hgrow="ALWAYS">
+                <StackPane styleClass="kpi-icono, kpi-primario"><Iconos fx:factory="billetera"/></StackPane>
+                <VBox spacing="2">
+                    <Label text="Balance del mes" styleClass="texto-suave"/>
+                    <Label fx:id="lblBalance" styleClass="monto-grande"/>
+                </VBox>
+            </HBox>
+            <HBox styleClass="tarjeta, kpi" HBox.hgrow="ALWAYS">
+                <StackPane styleClass="kpi-icono, kpi-exito"><Iconos fx:factory="ingreso"/></StackPane>
+                <VBox spacing="2">
+                    <Label text="Ingresos" styleClass="texto-suave"/>
+                    <Label fx:id="lblIngresos" styleClass="monto-grande"/>
+                </VBox>
+            </HBox>
+            <HBox styleClass="tarjeta, kpi" HBox.hgrow="ALWAYS">
+                <StackPane styleClass="kpi-icono, kpi-error"><Iconos fx:factory="gasto"/></StackPane>
+                <VBox spacing="2">
+                    <Label text="Gastos" styleClass="texto-suave"/>
+                    <Label fx:id="lblGastos" styleClass="monto-grande"/>
+                </VBox>
+            </HBox>
         </HBox>
 
         <GridPane hgap="16" vgap="16">
@@ -24,35 +52,40 @@
             </columnConstraints>
 
             <VBox styleClass="tarjeta" GridPane.rowIndex="0" GridPane.columnIndex="0">
-                <Label text="Balance del mes"/>
-                <Label fx:id="lblBalance"/>
-                <Label fx:id="lblDetalleBalance" styleClass="texto-suave"/>
+                <Label text="Gasto por categoría" styleClass="subtitulo"/>
+                <HBox fx:id="panelGastos" spacing="16" alignment="CENTER_LEFT">
+                    <StackPane prefWidth="180" prefHeight="190" minWidth="160">
+                        <PieChart fx:id="graficoGastos" legendVisible="false" labelsVisible="false" startAngle="90"/>
+                        <Circle fx:id="huecoDona" styleClass="dona-hueco"/>
+                        <VBox alignment="CENTER" spacing="0" mouseTransparent="true">
+                            <Label text="Total" styleClass="texto-pequeno"/>
+                            <Label fx:id="lblTotalGastos" styleClass="subtitulo"/>
+                        </VBox>
+                    </StackPane>
+                    <VBox fx:id="leyendaGastos" spacing="8" HBox.hgrow="ALWAYS"/>
+                </HBox>
+                <Label fx:id="lblSinGastos" text="Aún no hay gastos este mes." styleClass="texto-suave" managed="false" visible="false"/>
             </VBox>
+
             <VBox styleClass="tarjeta" GridPane.rowIndex="0" GridPane.columnIndex="1">
-                <Label text="Presupuestos excedidos" styleClass="subtitulo"/>
-                <ListView fx:id="listaPresupuestos" prefHeight="90">
-                    <placeholder><Label text="Ningún presupuesto excedido. ¡Bien!" styleClass="texto-suave"/></placeholder>
+                <Label text="Próximos 7 días" styleClass="subtitulo"/>
+                <ListView fx:id="listaActividades" prefHeight="240">
+                    <placeholder><Label text="No tienes actividades en los próximos 7 días."/></placeholder>
                 </ListView>
             </VBox>
 
             <VBox styleClass="tarjeta" GridPane.rowIndex="1" GridPane.columnIndex="0">
-                <Label text="Gasto por categoría" styleClass="subtitulo"/>
-                <PieChart fx:id="graficoGastos" legendVisible="true" labelsVisible="false" prefHeight="260"/>
-                <Label fx:id="lblSinGastos" text="Aún no hay gastos este mes." styleClass="texto-suave" managed="false" visible="false"/>
+                <Label text="Presupuestos excedidos" styleClass="subtitulo"/>
+                <ListView fx:id="listaPresupuestos" prefHeight="150">
+                    <placeholder><Label text="Ningún presupuesto excedido. ¡Bien!"/></placeholder>
+                </ListView>
             </VBox>
-            <VBox spacing="12" GridPane.rowIndex="1" GridPane.columnIndex="1">
-                <VBox styleClass="tarjeta" VBox.vgrow="ALWAYS">
-                    <Label text="Próximos 7 días" styleClass="subtitulo"/>
-                    <ListView fx:id="listaActividades" prefHeight="150">
-                        <placeholder><Label text="No tienes actividades en los próximos 7 días." styleClass="texto-suave"/></placeholder>
-                    </ListView>
-                </VBox>
-                <VBox styleClass="tarjeta">
-                    <Label text="Tareas vencidas" styleClass="subtitulo"/>
-                    <ListView fx:id="listaVencidas" prefHeight="90">
-                        <placeholder><Label text="No tienes tareas vencidas." styleClass="texto-suave"/></placeholder>
-                    </ListView>
-                </VBox>
+
+            <VBox styleClass="tarjeta" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                <Label text="Tareas vencidas" styleClass="subtitulo"/>
+                <ListView fx:id="listaVencidas" prefHeight="150">
+                    <placeholder><Label text="No tienes tareas vencidas."/></placeholder>
+                </ListView>
             </VBox>
         </GridPane>
     </VBox>

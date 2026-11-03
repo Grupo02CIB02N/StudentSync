@@ -1,7 +1,6 @@
 package edu.uni.studentsync.desktop.controlador;
 
 import edu.uni.studentsync.modelo.Actividad;
-import edu.uni.studentsync.modelo.Clase;
 import edu.uni.studentsync.modelo.Evento;
 import org.junit.jupiter.api.Test;
 
@@ -66,11 +65,21 @@ class HorariosControllerTest {
         assertEquals(0, carriles.get(2)); // Carril 0 (Vuelve a empezar al no haber cruce)
     }
 
-    public static void main(String[] args) {
-        HorariosControllerTest test = new HorariosControllerTest();
-        test.seCruzanDetectaSuperposicionCorrectamente();
-        test.tieneCruceIdentificaActividadesEnConflicto();
-        test.asignarCarrilesDivideEnIzquierdoYDerecho();
-        System.out.println("TODOS LOS TESTS DE CRUCES DE HORARIO PASARON EXITOSAMENTE.");
+    @Test
+    void dosCrucesSeDividenEnDosYTresCrucesNoSeTapan() {
+        Actividad a1 = crearActividad("Clase 1", 8, 10);
+        Actividad a2 = crearActividad("Clase 2", 9, 11);
+        List<Actividad> dos = List.of(a1, a2);
+        List<Integer> carrilesDos = HorariosController.asignarCarriles(dos);
+        assertEquals(2, HorariosController.carrilesDelCruce(0, dos, carrilesDos));
+        assertEquals(2, HorariosController.carrilesDelCruce(1, dos, carrilesDos));
+
+        // tres a la misma hora: cada una en su propio carril (con % 2 dos quedaban una encima de otra)
+        List<Actividad> tres = List.of(a1, crearActividad("Clase 2", 8, 10), crearActividad("Clase 3", 8, 10));
+        List<Integer> carrilesTres = HorariosController.asignarCarriles(tres);
+        assertEquals(List.of(0, 1, 2), carrilesTres);
+        for (int i = 0; i < 3; i++) {
+            assertEquals(3, HorariosController.carrilesDelCruce(i, tres, carrilesTres));
+        }
     }
 }

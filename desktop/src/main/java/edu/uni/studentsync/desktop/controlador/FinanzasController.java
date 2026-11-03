@@ -7,10 +7,8 @@ import edu.uni.studentsync.desktop.Sesion;
 import edu.uni.studentsync.modelo.Categoria;
 import edu.uni.studentsync.modelo.Gasto;
 import edu.uni.studentsync.modelo.Movimiento;
-import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TableColumn;
@@ -30,7 +28,6 @@ import java.util.Map;
 public class FinanzasController {
 
     private static final DateTimeFormatter FORMATO_MES = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.of("es", "PE"));
-    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @FXML private Tab tabMovimientos;
     @FXML private Label lblMes;
@@ -39,12 +36,12 @@ public class FinanzasController {
     @FXML private Label lblBalance;
     @FXML private TableView<Movimiento> tabla;
     @FXML private TableColumn<Movimiento, String> colFecha;
-    @FXML private TableColumn<Movimiento, String> colTipo;
-    @FXML private TableColumn<Movimiento, String> colCategoria;
     @FXML private TableColumn<Movimiento, String> colDescripcion;
+    @FXML private TableColumn<Movimiento, String> colCategoria;
     @FXML private TableColumn<Movimiento, String> colMetodo;
     @FXML private TableColumn<Movimiento, String> colOrigen;
-    @FXML private TableColumn<Movimiento, String> colMonto;
+    @FXML private TableColumn<Movimiento, String> colTipo;
+    @FXML private TableColumn<Movimiento, BigDecimal> colMonto;
 
     private final MovimientoDAO movimientoDAO = new MovimientoDAO();
     private final Map<Integer, String> categorias = new HashMap<>();
@@ -52,13 +49,19 @@ public class FinanzasController {
 
     @FXML
     private void initialize() {
-        colFecha.setCellValueFactory(c -> texto(c.getValue().getFecha().format(FORMATO_FECHA)));
-        colTipo.setCellValueFactory(c -> texto(c.getValue().getTipo()));
-        colCategoria.setCellValueFactory(c -> texto(categorias.getOrDefault(c.getValue().getIdCategoria(), "—")));
-        colDescripcion.setCellValueFactory(c -> texto(c.getValue().getDescripcion()));
-        colMetodo.setCellValueFactory(c -> texto(c.getValue() instanceof Gasto g ? g.getMetodoPago() : ""));
-        colOrigen.setCellValueFactory(c -> texto(c.getValue().getOrigen().name()));
-        colMonto.setCellValueFactory(c -> texto(soles(c.getValue().efectoEnBalance())));
+        colFecha.setCellValueFactory(c -> Interfaz.texto(Celdas.fecha(c.getValue().getFecha())));
+        colDescripcion.setCellValueFactory(c -> Interfaz.texto(c.getValue().getDescripcion()));
+        colDescripcion.setCellFactory(Celdas.titulo());
+        colCategoria.setCellValueFactory(c -> Interfaz.texto(categorias.getOrDefault(c.getValue().getIdCategoria(), "Sin categoría")));
+        colCategoria.setCellFactory(Celdas.categoria());
+        colMetodo.setCellValueFactory(c -> Interfaz.texto(c.getValue() instanceof Gasto g ? g.getMetodoPago() : null));
+        colMetodo.setCellFactory(Celdas.insignia(m -> "insignia-neutra"));
+        colOrigen.setCellValueFactory(c -> Interfaz.texto(c.getValue().getOrigen().name()));
+        colOrigen.setCellFactory(Celdas.insignia(o -> "Bot".equals(o) ? "insignia-bot" : "insignia-neutra"));
+        colTipo.setCellValueFactory(c -> Interfaz.texto(c.getValue().getTipo()));
+        colTipo.setCellFactory(Celdas.insignia(t -> "Gasto".equals(t) ? "insignia-error" : "insignia-exito"));
+        colMonto.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().efectoEnBalance()));
+        colMonto.setCellFactory(Celdas.montoConSigno());
         // un pago de deuda registrado en otra pestaña también es un gasto: se recarga al volver
         tabMovimientos.selectedProperty().addListener((obs, antes, seleccionada) -> {
             if (seleccionada) {
@@ -77,17 +80,15 @@ public class FinanzasController {
     private void onEliminar() {
         Movimiento m = tabla.getSelectionModel().getSelectedItem();
         if (m == null) {
-            new Alert(Alert.AlertType.INFORMATION, "Seleccione un movimiento de la tabla.").showAndWait();
+            Interfaz.aviso("Seleccione un movimiento de la tabla.");
             return;
         }
-        Alert confirmar = new Alert(Alert.AlertType.CONFIRMATION,
-                "¿Eliminar " + m.getTipo().toLowerCase() + " de " + soles(m.getMonto()) + "?", ButtonType.YES, ButtonType.NO);
-        if (confirmar.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
+        if (Interfaz.confirmar("¿Eliminar " + m.getTipo().toLowerCase() + " de " + Interfaz.soles(m.getMonto()) + "?")) {
             try {
                 movimientoDAO.eliminar(Sesion.getUsuario().getIdUsuario(), m.getIdMovimiento());
                 cargar();
             } catch (SQLException ex) {
-                error("No se pudo eliminar. Intente nuevamente.", ex);
+                Interfaz.error("No se pudo eliminar. Intente nuevamente.", ex);
             }
         }
     }
@@ -100,7 +101,7 @@ public class FinanzasController {
                 cargar();
             }
         } catch (IOException ex) {
-            error("No se pudo abrir el formulario.", ex);
+            Interfaz.error("No se pudo abrir el formulario.", ex);
         }
     }
 
@@ -116,7 +117,7 @@ public class FinanzasController {
             tabla.getItems().setAll(lista);
             mostrarTotales(lista);
         } catch (SQLException ex) {
-            error("No se pudieron cargar los movimientos.", ex);
+            Interfaz.error("No se pudieron cargar los movimientos.", ex);
         }
     }
 
@@ -131,22 +132,9 @@ public class FinanzasController {
             }
         }
         BigDecimal balance = ingresos.subtract(gastos);
-        lblIngresos.setText(soles(ingresos));
-        lblGastos.setText(soles(gastos));
-        lblBalance.setText(soles(balance));
+        lblIngresos.setText(Interfaz.soles(ingresos));
+        lblGastos.setText(Interfaz.soles(gastos));
+        lblBalance.setText(Interfaz.soles(balance));
         lblBalance.getStyleClass().setAll("label", balance.signum() < 0 ? "monto-negativo" : "monto-positivo");
-    }
-
-    private static SimpleStringProperty texto(String valor) {
-        return new SimpleStringProperty(valor == null ? "" : valor);
-    }
-
-    private static String soles(BigDecimal monto) {
-        return "S/ " + monto.setScale(2);
-    }
-
-    private void error(String mensaje, Exception ex) {
-        ex.printStackTrace(); // el detalle va a la consola, no a la pantalla
-        new Alert(Alert.AlertType.ERROR, mensaje).showAndWait();
     }
 }
