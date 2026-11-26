@@ -51,6 +51,7 @@ class FormatoInterfazTest {
         assertEquals("Buenos días", ResumenController.saludo(LocalTime.of(8, 0)));
         assertEquals("Buenas tardes", ResumenController.saludo(LocalTime.of(15, 30)));
         assertEquals("Buenas noches", ResumenController.saludo(LocalTime.of(21, 0)));
+        assertEquals("Buenas noches", ResumenController.saludo(LocalTime.of(1, 0)));
         assertEquals("ED", PrincipalController.iniciales("Estudiante  Demo"));
         assertEquals("A", PrincipalController.iniciales("Ana"));
         assertEquals(Celdas.colorDe("Comida"), Celdas.colorDe(" comida "), "mismo nombre, mismo color");

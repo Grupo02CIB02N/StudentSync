@@ -90,9 +90,13 @@ public class ResumenController {
         System.out.printf("[RNF-02] Resumen cargado en %d ms%n", (System.nanoTime() - inicio) / 1_000_000);
     }
 
-    /** "Buenos días", "Buenas tardes" o "Buenas noches" según la hora. */
+    /** "Buenos días" (05:00-11:59), "Buenas tardes" (12:00-18:59) o "Buenas noches" (19:00-04:59). */
     static String saludo(LocalTime hora) {
-        return hora.getHour() < 12 ? "Buenos días" : hora.getHour() < 19 ? "Buenas tardes" : "Buenas noches";
+        int h = hora.getHour();
+        if (h >= 5 && h < 12) {
+            return "Buenos días";
+        }
+        return h >= 12 && h < 19 ? "Buenas tardes" : "Buenas noches";
     }
 
     private void mostrarBalance(List<Movimiento> movimientos) {
