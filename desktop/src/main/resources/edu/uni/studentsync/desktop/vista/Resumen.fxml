@@ -5,9 +5,11 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Circle?>
@@ -15,10 +17,15 @@
 <ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.ResumenController"
             fitToWidth="true">
     <VBox styleClass="contenido">
-        <VBox spacing="2">
-            <Label fx:id="lblSaludo" styleClass="titulo"/>
-            <Label fx:id="lblMes" styleClass="texto-suave"/>
-        </VBox>
+        <HBox alignment="CENTER_LEFT" spacing="16">
+            <VBox spacing="2">
+                <Label fx:id="lblSaludo" styleClass="titulo"/>
+                <Label fx:id="lblMes" styleClass="texto-suave"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <!-- la imagen la pone la hoja de estilos: logo negro en tema claro, blanco en oscuro -->
+            <ImageView styleClass="logo" fitHeight="28" preserveRatio="true" smooth="true"/>
+        </HBox>
 
         <!-- Indicadores del mes -->
         <HBox spacing="16">

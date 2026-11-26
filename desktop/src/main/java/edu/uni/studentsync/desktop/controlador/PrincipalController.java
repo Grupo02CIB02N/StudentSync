@@ -1,42 +1,64 @@
 package edu.uni.studentsync.desktop.controlador;
 
 import edu.uni.studentsync.datos.VinculoTelegramDAO;
+import edu.uni.studentsync.desktop.Iconos;
 import edu.uni.studentsync.desktop.MainApp;
 import edu.uni.studentsync.desktop.Sesion;
 import edu.uni.studentsync.desktop.Tema;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
+import javafx.scene.control.Labeled;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Map;
 
-/** Controlador de Principal.fxml: menú, barra lateral y navegación entre las secciones. */
+/** Controlador de Principal.fxml: menú lateral desplegable, tema y navegación entre secciones. */
 public class PrincipalController {
 
+    private static final double ANCHO_CONTRAIDA = 64;
+    private static final double ANCHO_EXPANDIDA = 230;
+
     @FXML private BorderPane raiz;
+    @FXML private VBox barraLateral;
+    @FXML private Button btnAlternarBarra;
+    @FXML private Label lblSeccionMenu;
+    @FXML private Label lblSeccionCuenta;
     @FXML private Label lblUsuario;
     @FXML private Label lblCorreo;
     @FXML private Label lblAvatar;
+    @FXML private VBox boxUsuario;
     @FXML private Button btnResumen;
     @FXML private Button btnHorarios;
     @FXML private Button btnFinanzas;
+    @FXML private Button btnVincularTelegram;
     @FXML private ToggleButton tgTemaOscuro;
+    @FXML private Button btnCerrarSesion;
 
     private Map<String, Button> botones;
+    private boolean barraExpandida = false;
 
     @FXML
     private void initialize() {
         lblUsuario.setText(Sesion.getUsuario().getNombres());
         lblCorreo.setText(Sesion.getUsuario().getEmail());
         lblAvatar.setText(iniciales(Sesion.getUsuario().getNombres()));
-        tgTemaOscuro.setSelected(Tema.esOscuro());
+        boolean oscuro = Tema.esOscuro();
+        tgTemaOscuro.setSelected(oscuro);
+        actualizarBotonTema(tgTemaOscuro, oscuro);
         botones = Map.of("Resumen.fxml", btnResumen, "Horarios.fxml", btnHorarios, "Finanzas.fxml", btnFinanzas);
+        aplicarEstadoBarra();
         mostrar("Resumen.fxml");
     }
 
@@ -44,8 +66,58 @@ public class PrincipalController {
     @FXML private void onHorarios() { mostrar("Horarios.fxml"); }
     @FXML private void onFinanzas() { mostrar("Finanzas.fxml"); }
 
+    @FXML
+    private void onAlternarBarra() {
+        barraExpandida = !barraExpandida;
+        aplicarEstadoBarra();
+    }
+
     /** Cambia entre tema claro y oscuro; la elección se recuerda al volver a abrir la app. */
-    @FXML private void onTemaOscuro() { Tema.cambiar(tgTemaOscuro.isSelected()); }
+    @FXML
+    private void onTemaOscuro() {
+        boolean oscuro = tgTemaOscuro.isSelected();
+        Tema.cambiar(oscuro);
+        actualizarBotonTema(tgTemaOscuro, oscuro);
+    }
+
+    static String textoBotonTema(boolean oscuro) {
+        return oscuro ? "Tema claro" : "Tema oscuro";
+    }
+
+    static double anchoBarra(boolean expandida) {
+        return expandida ? ANCHO_EXPANDIDA : ANCHO_CONTRAIDA;
+    }
+
+    static void actualizarBotonTema(ToggleButton boton, boolean oscuro) {
+        String texto = textoBotonTema(oscuro);
+        boton.setText(texto);
+        boton.setGraphic(oscuro ? Iconos.sol() : Iconos.luna());
+        if (boton.getTooltip() != null) {
+            boton.getTooltip().setText(texto);
+        }
+    }
+
+    private void aplicarEstadoBarra() {
+        double ancho = anchoBarra(barraExpandida);
+        barraLateral.setPrefWidth(ancho);
+        barraLateral.setMinWidth(ancho);
+        barraLateral.getStyleClass().remove("barra-contraida");
+        if (!barraExpandida) {
+            barraLateral.getStyleClass().add("barra-contraida");
+        }
+        ContentDisplay modo = barraExpandida ? ContentDisplay.LEFT : ContentDisplay.GRAPHIC_ONLY;
+        for (Labeled boton : List.of(btnAlternarBarra, btnResumen, btnHorarios, btnFinanzas, btnVincularTelegram, tgTemaOscuro)) {
+            boton.setContentDisplay(modo);
+        }
+        if (btnAlternarBarra.getTooltip() != null) {
+            btnAlternarBarra.getTooltip().setText(barraExpandida ? "Contraer menú" : "Desplegar menú");
+        }
+        for (Node nodo : List.of(lblSeccionMenu, lblSeccionCuenta, lblAvatar, boxUsuario)) {
+            nodo.setVisible(barraExpandida);
+            nodo.setManaged(barraExpandida);
+        }
+        HBox.setHgrow(btnCerrarSesion, javafx.scene.layout.Priority.NEVER);
+    }
 
     @FXML
     private void onVincularTelegram() {

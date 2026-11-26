@@ -249,9 +249,12 @@
 .barra-lateral {
     -fx-background-color: -color-superficie;
     -fx-border-color: transparent -color-borde transparent transparent;
-    -fx-padding: 20 12;
+    -fx-padding: 16 12;
     -fx-spacing: 4;
 }
+.barra-contraida { -fx-padding: 16 8; }
+.barra-contraida .boton-nav { -fx-alignment: center; -fx-padding: 10 0; }
+.barra-contraida .barra-pie { -fx-alignment: center; }
 /* Logotipo: versión con texto negro en el tema claro; oscuro.css la cambia por la blanca */
 .logo { -fx-image: url("img/logo-negro.png"); }
 .logo-blanco { -fx-image: url("img/logo-blanco.png"); }

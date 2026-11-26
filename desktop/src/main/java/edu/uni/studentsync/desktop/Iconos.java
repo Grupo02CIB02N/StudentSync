@@ -18,6 +18,7 @@ public final class Iconos {
     private Iconos() { }
 
     public static Node resumen()    { return icono("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"); }
+    public static Node menu()       { return icono("M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"); }
     public static Node calendario() {
         return icono("M7 2h2v2h6V2h2v2h1.5A2.5 2.5 0 0 1 21 6.5v12a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-12"
                 + "A2.5 2.5 0 0 1 5.5 4H7zM5 9v9.5c0 .3.2.5.5.5h13c.3 0 .5-.2.5-.5V9z");
@@ -28,6 +29,14 @@ public final class Iconos {
     }
     public static Node enviar()     { return icono("M3 11.5 21 3l-7.5 18-2.7-6.8z"); }
     public static Node luna()       { return icono("M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"); }
+    public static Node sol() {
+        return icono("M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10z"
+                + "M11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3z"
+                + "M3.55 4.97 4.97 3.55 7.09 5.67 5.67 7.09z"
+                + "M19.03 3.55l1.42 1.42-2.12 2.12-1.42-1.42z"
+                + "M20.45 19.03l-1.42 1.42-2.12-2.12 1.42-1.42z"
+                + "M4.97 20.45l-1.42-1.42 2.12-2.12 1.42 1.42z");
+    }
     public static Node salir() {
         return icono("M10 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4v-2H6V5h4zM16.6 7.4 15.2 8.8 17.4 11H9v2h8.4l-2.2 2.2 1.4 1.4L21.2 12z");
     }

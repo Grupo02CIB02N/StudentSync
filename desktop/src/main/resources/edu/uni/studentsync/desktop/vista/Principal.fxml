@@ -5,7 +5,6 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.Tooltip?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -14,39 +13,44 @@
 <BorderPane fx:id="raiz" xmlns:fx="http://javafx.com/fxml"
             fx:controller="edu.uni.studentsync.desktop.controlador.PrincipalController">
     <left>
-        <VBox prefWidth="230" styleClass="barra-lateral">
-            <HBox alignment="CENTER_LEFT" style="-fx-padding: 2 8 16 10;">
-                <!-- la imagen la pone la hoja de estilos: logo negro en tema claro, blanco en oscuro -->
-                <ImageView styleClass="logo" fitHeight="28" preserveRatio="true" smooth="true"/>
-            </HBox>
+        <VBox fx:id="barraLateral" prefWidth="64" minWidth="64" styleClass="barra-lateral, barra-contraida">
+            <Button fx:id="btnAlternarBarra" text="Contraer menú" maxWidth="Infinity" styleClass="boton-nav" onAction="#onAlternarBarra">
+                <tooltip><Tooltip text="Desplegar menú"/></tooltip>
+                <graphic><Iconos fx:factory="menu"/></graphic>
+            </Button>
 
-            <Label text="MENÚ" styleClass="seccion-nav"/>
+            <Label fx:id="lblSeccionMenu" text="MENÚ" styleClass="seccion-nav"/>
             <Button fx:id="btnResumen" text="Resumen" maxWidth="Infinity" styleClass="boton-nav" onAction="#onResumen">
+                <tooltip><Tooltip text="Resumen"/></tooltip>
                 <graphic><Iconos fx:factory="resumen"/></graphic>
             </Button>
             <Button fx:id="btnHorarios" text="Horarios" maxWidth="Infinity" styleClass="boton-nav" onAction="#onHorarios">
+                <tooltip><Tooltip text="Horarios"/></tooltip>
                 <graphic><Iconos fx:factory="calendario"/></graphic>
             </Button>
             <Button fx:id="btnFinanzas" text="Finanzas" maxWidth="Infinity" styleClass="boton-nav" onAction="#onFinanzas">
+                <tooltip><Tooltip text="Finanzas"/></tooltip>
                 <graphic><Iconos fx:factory="billetera"/></graphic>
             </Button>
 
-            <Label text="CUENTA" styleClass="seccion-nav"/>
-            <Button text="Vincular Telegram" maxWidth="Infinity" styleClass="boton-nav" onAction="#onVincularTelegram">
+            <Label fx:id="lblSeccionCuenta" text="CUENTA" styleClass="seccion-nav"/>
+            <Button fx:id="btnVincularTelegram" text="Vincular Telegram" maxWidth="Infinity" styleClass="boton-nav" onAction="#onVincularTelegram">
+                <tooltip><Tooltip text="Vincular Telegram"/></tooltip>
                 <graphic><Iconos fx:factory="enviar"/></graphic>
             </Button>
             <ToggleButton fx:id="tgTemaOscuro" text="Tema oscuro" maxWidth="Infinity" styleClass="boton-nav" onAction="#onTemaOscuro">
+                <tooltip><Tooltip text="Tema oscuro"/></tooltip>
                 <graphic><Iconos fx:factory="luna"/></graphic>
             </ToggleButton>
 
             <Region VBox.vgrow="ALWAYS"/>
-            <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 12 4 0 4;">
+            <HBox fx:id="pieBarra" spacing="10" alignment="CENTER_LEFT" styleClass="barra-pie" style="-fx-padding: 12 4 0 4;">
                 <Label fx:id="lblAvatar" styleClass="avatar"/>
-                <VBox spacing="1" HBox.hgrow="ALWAYS" minWidth="0">
+                <VBox fx:id="boxUsuario" spacing="1" HBox.hgrow="ALWAYS" minWidth="0">
                     <Label fx:id="lblUsuario" styleClass="celda-titulo"/>
                     <Label fx:id="lblCorreo" styleClass="texto-pequeno"/>
                 </VBox>
-                <Button styleClass="boton-icono" onAction="#onCerrarSesion">
+                <Button fx:id="btnCerrarSesion" styleClass="boton-icono" onAction="#onCerrarSesion">
                     <tooltip><Tooltip text="Cerrar sesión"/></tooltip>
                     <graphic><Iconos fx:factory="salir"/></graphic>
                 </Button>
