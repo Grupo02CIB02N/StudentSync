@@ -1,6 +1,7 @@
 package edu.uni.studentsync.desktop.controlador;
 
 import edu.uni.studentsync.datos.VinculoTelegramDAO;
+import edu.uni.studentsync.desktop.Iconos;
 import edu.uni.studentsync.desktop.MainApp;
 import edu.uni.studentsync.desktop.Sesion;
 import edu.uni.studentsync.desktop.Tema;
@@ -35,7 +36,9 @@ public class PrincipalController {
         lblUsuario.setText(Sesion.getUsuario().getNombres());
         lblCorreo.setText(Sesion.getUsuario().getEmail());
         lblAvatar.setText(iniciales(Sesion.getUsuario().getNombres()));
-        tgTemaOscuro.setSelected(Tema.esOscuro());
+        boolean oscuro = Tema.esOscuro();
+        tgTemaOscuro.setSelected(oscuro);
+        actualizarBotonTema(tgTemaOscuro, oscuro);
         botones = Map.of("Resumen.fxml", btnResumen, "Horarios.fxml", btnHorarios, "Finanzas.fxml", btnFinanzas);
         mostrar("Resumen.fxml");
     }
@@ -45,7 +48,21 @@ public class PrincipalController {
     @FXML private void onFinanzas() { mostrar("Finanzas.fxml"); }
 
     /** Cambia entre tema claro y oscuro; la elección se recuerda al volver a abrir la app. */
-    @FXML private void onTemaOscuro() { Tema.cambiar(tgTemaOscuro.isSelected()); }
+    @FXML
+    private void onTemaOscuro() {
+        boolean oscuro = tgTemaOscuro.isSelected();
+        Tema.cambiar(oscuro);
+        actualizarBotonTema(tgTemaOscuro, oscuro);
+    }
+
+    static String textoBotonTema(boolean oscuro) {
+        return oscuro ? "Tema claro" : "Tema oscuro";
+    }
+
+    static void actualizarBotonTema(ToggleButton boton, boolean oscuro) {
+        boton.setText(textoBotonTema(oscuro));
+        boton.setGraphic(oscuro ? Iconos.sol() : Iconos.luna());
+    }
 
     @FXML
     private void onVincularTelegram() {
