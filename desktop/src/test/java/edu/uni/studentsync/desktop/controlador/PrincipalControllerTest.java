@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Pruebas unitarias del botón dinámico de tema (texto e icono sol/luna). */
+/** Pruebas unitarias del menú lateral desplegable y el botón dinámico de tema. */
 class PrincipalControllerTest {
 
     @Test
@@ -21,17 +21,28 @@ class PrincipalControllerTest {
     }
 
     @Test
-    void iconosDeTemaSonDistintosYUsanEstiloIcono() {
+    void anchoBarraCambiaEntreContraidaYExpandida() {
+        assertTrue(PrincipalController.anchoBarra(false) < PrincipalController.anchoBarra(true));
+        assertEquals(64, PrincipalController.anchoBarra(false));
+        assertEquals(230, PrincipalController.anchoBarra(true));
+    }
+
+    @Test
+    void iconosDeTemaYMenuSonValidosYUsanEstiloIcono() {
         Node luna = Iconos.luna();
         Node sol = Iconos.sol();
+        Node menu = Iconos.menu();
 
         Group gLuna = assertInstanceOf(Group.class, luna);
         Group gSol = assertInstanceOf(Group.class, sol);
+        Group gMenu = assertInstanceOf(Group.class, menu);
         SVGPath pLuna = assertInstanceOf(SVGPath.class, gLuna.getChildren().getFirst());
         SVGPath pSol = assertInstanceOf(SVGPath.class, gSol.getChildren().getFirst());
+        SVGPath pMenu = assertInstanceOf(SVGPath.class, gMenu.getChildren().getFirst());
 
         assertTrue(pLuna.getStyleClass().contains("icono"));
         assertTrue(pSol.getStyleClass().contains("icono"));
+        assertTrue(pMenu.getStyleClass().contains("icono"));
         assertNotEquals(pLuna.getContent(), pSol.getContent());
     }
 }

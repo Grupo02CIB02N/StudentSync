@@ -7,6 +7,7 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TabPane?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
@@ -14,10 +15,14 @@
 
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.FinanzasController"
       styleClass="contenido">
-    <VBox spacing="2">
-        <Label text="Finanzas" styleClass="titulo"/>
-        <Label text="Ingresos, gastos, deudas y presupuestos del mes." styleClass="texto-suave"/>
-    </VBox>
+    <HBox alignment="CENTER_LEFT" spacing="16">
+        <VBox spacing="2">
+            <Label text="Finanzas" styleClass="titulo"/>
+            <Label text="Ingresos, gastos, deudas y presupuestos del mes." styleClass="texto-suave"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ImageView styleClass="logo" fitHeight="28" preserveRatio="true" smooth="true"/>
+    </HBox>
     <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <Tab fx:id="tabMovimientos" text="Movimientos">
             <VBox spacing="16" style="-fx-padding: 18 0 0 0;">

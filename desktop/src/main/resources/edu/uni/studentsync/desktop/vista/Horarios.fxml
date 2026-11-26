@@ -7,6 +7,7 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -19,7 +20,7 @@
     <center>
         <VBox spacing="16">
             <padding><Insets top="28" right="24" bottom="20" left="32"/></padding>
-            <HBox spacing="10" alignment="CENTER_LEFT">
+            <HBox spacing="14" alignment="CENTER_LEFT">
                 <VBox spacing="2">
                     <Label text="Horarios" styleClass="titulo"/>
                     <Label text="Doble clic en una actividad para editarla o eliminarla." styleClass="texto-suave"/>
@@ -28,6 +29,7 @@
                 <Button text="Actividad" styleClass="boton-primario" onAction="#onNuevaActividad">
                     <graphic><Iconos fx:factory="mas"/></graphic>
                 </Button>
+                <ImageView styleClass="logo" fitHeight="28" preserveRatio="true" smooth="true"/>
             </HBox>
             <HBox spacing="8" alignment="CENTER_LEFT">
                 <HBox styleClass="segmentado">

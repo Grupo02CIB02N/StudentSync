@@ -18,6 +18,7 @@ public final class Iconos {
     private Iconos() { }
 
     public static Node resumen()    { return icono("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"); }
+    public static Node menu()       { return icono("M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"); }
     public static Node calendario() {
         return icono("M7 2h2v2h6V2h2v2h1.5A2.5 2.5 0 0 1 21 6.5v12a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-12"
                 + "A2.5 2.5 0 0 1 5.5 4H7zM5 9v9.5c0 .3.2.5.5.5h13c.3 0 .5-.2.5-.5V9z");
