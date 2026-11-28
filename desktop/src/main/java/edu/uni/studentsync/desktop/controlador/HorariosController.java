@@ -311,7 +311,7 @@ public class HorariosController {
 
     // ---------------------------------------------------------------- comunes
 
-    /** Color de la actividad (rojo si hay cruce, propio o automático por curso), resumen al pasar el mouse y doble clic para editar. */
+    /** Color de la actividad (rojo si hay cruce, propio o automático por curso), resumen al pasar el mouse y un solo clic para editar. */
     private void pintar(VBox bloque, Actividad a, boolean tieneCruce) {
         bloque.getStyleClass().add("bloque-actividad");
         String color;
@@ -327,11 +327,12 @@ public class HorariosController {
         }
         bloque.setStyle("-fx-background-color: " + color + ";");
         String aviso = tieneCruce ? "⚠ ¡CRUCE DE HORARIO!\n" : "";
-        Tooltip.install(bloque, new Tooltip(aviso + a.resumen() + (a.esRecurrente() ? "\n(se repite)" : "") + "\nDoble clic para editar"));
+        Tooltip.install(bloque, new Tooltip(aviso + a.resumen() + (a.esRecurrente() ? "\n(se repite)" : "") + "\nClic para editar"));
         bloque.setOnMouseClicked(e -> {
-            if (e.getClickCount() == 2) {
+            if (e.getClickCount() == 1) {
                 editar(a);
             }
+            // se consume siempre: en la vista mensual evita que el clic llegue a la celda y abra la semana
             e.consume();
         });
     }
