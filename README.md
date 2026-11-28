@@ -12,7 +12,7 @@ Proyecto grupal del curso **Ingeniería de Software (CIB02) – UNI FIEE** · Gr
 **Aplicación de escritorio (JavaFX)**
 - Cuenta de usuario con contraseña protegida (PBKDF2 con sal).
 - **Resumen**: balance del mes, gráfico de gasto por categoría, actividades de los próximos 7 días, tareas vencidas y presupuestos excedidos.
-- **Horarios**: vista semanal y mensual; clases, exámenes y eventos con repetición semanal, recordatorio y color propio (o automático por curso). Doble clic para editar o eliminar una actividad o su serie completa.
+- **Horarios**: vista semanal y mensual; clases, exámenes y eventos con repetición semanal, recordatorio y color propio (o automático por curso). Un solo clic sobre una actividad para editarla o eliminarla (o a su serie completa).
 - **Tareas** con fecha límite y check de completada.
 - **Finanzas**: ingresos y gastos del mes, gastos fijos, deudas con registro de pagos y presupuestos por categoría.
 - Tema claro y oscuro.
@@ -139,8 +139,8 @@ Desarrollado con **IntelliJ IDEA 2025.3.6.1** y **JDK 21.0.12**.
 | ID | Integrante | Rol Scrum | Parte del sistema |
 |---|---|---|---|
 | I1 | Kevin Huaripata (coordinador) | Product Owner | Núcleo, integración y repositorio |
-| I2 | *(por completar)* | Scrum Master | Bot de Telegram |
-| I3 | *(por completar)* | Desarrollador | Base de datos y DAO |
+| I2 | Sebastian Patilla| Scrum Master | Bot de Telegram |
+| I3 | Luis Inocente| Desarrollador | Base de datos y DAO |
 | I4 | *(por completar)* | Desarrollador | JavaFX: Login, Registro y Horarios |
 | I5 | *(por completar)* | Desarrollador | JavaFX: Finanzas y Resumen, IA (Gemini) |
 
