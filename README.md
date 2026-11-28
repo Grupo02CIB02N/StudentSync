@@ -47,6 +47,7 @@ StudentSync/
 ├── db-backup/   backup .bak de la base de datos
 ├── config.example.properties   ← plantilla de configuración
 ├── RESTRICCIONES.md            ← condiciones técnicas del curso
+├── AGENTS.md                   ← instrucciones para agentes de IA
 └── CHANGELOG.md                ← historial de cambios por sprint
 ```
 
@@ -150,3 +151,4 @@ Desarrollado con **IntelliJ IDEA 2025.3.6.1** y **JDK 21.0.12**.
 |---|---|
 | [`RESTRICCIONES.md`](RESTRICCIONES.md) | Condiciones técnicas del curso y reglas del código |
 | [`CHANGELOG.md`](CHANGELOG.md) | Cambios por sprint |
+| [`AGENTS.md`](AGENTS.md) | Instrucciones para agentes de IA (Claude Code, Codex, Copilot, Cursor, Gemini…): priorizan `RESTRICCIONES.md` |
