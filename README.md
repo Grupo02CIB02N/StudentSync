@@ -12,7 +12,7 @@ Proyecto grupal del curso **Ingeniería de Software (CIB02) – UNI FIEE** · Gr
 **Aplicación de escritorio (JavaFX)**
 - Cuenta de usuario con contraseña protegida (PBKDF2 con sal).
 - **Resumen**: balance del mes, gráfico de gasto por categoría, actividades de los próximos 7 días, tareas vencidas y presupuestos excedidos.
-- **Horarios**: vista semanal y mensual; clases, exámenes y eventos con repetición semanal, recordatorio y color propio (o automático por curso). Doble clic para editar o eliminar una actividad o su serie completa.
+- **Horarios**: vista semanal y mensual; clases, exámenes y eventos con repetición semanal, recordatorio y color propio (o automático por curso). Un solo clic sobre una actividad para editarla o eliminarla (o a su serie completa).
 - **Tareas** con fecha límite y check de completada.
 - **Finanzas**: ingresos y gastos del mes, gastos fijos, deudas con registro de pagos y presupuestos por categoría.
 - Tema claro y oscuro.
