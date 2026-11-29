@@ -32,6 +32,7 @@ public class MovimientoFormController {
 
     private boolean esGasto;
     private boolean guardado;
+    private Movimiento editando; // null cuando se registra un movimiento nuevo
 
     /** Configura el formulario para un gasto o un ingreso y carga las categorías del usuario. */
     public void preparar(boolean esGasto) {
@@ -47,6 +48,25 @@ public class MovimientoFormController {
         } catch (SQLException ex) {
             lblMensaje.setText("No se pudieron cargar las categorías.");
             ex.printStackTrace();
+        }
+    }
+
+    /** Prepara el formulario con los datos actuales del movimiento para editarlo. */
+    public void prepararEdicion(Movimiento original) {
+        preparar(original instanceof Gasto);
+        editando = original;
+        lblTitulo.setText(esGasto ? "Editar gasto" : "Editar ingreso");
+        txtMonto.setText(original.getMonto().toPlainString());
+        dpFecha.setValue(original.getFecha());
+        txtDescripcion.setText(original.getDescripcion() == null ? "" : original.getDescripcion());
+        if (original.getIdCategoria() != null) {
+            cbCategoria.getItems().stream()
+                    .filter(c -> Integer.valueOf(c.getIdCategoria()).equals(original.getIdCategoria()))
+                    .findFirst()
+                    .ifPresent(cbCategoria::setValue);
+        }
+        if (original instanceof Gasto g && g.getMetodoPago() != null) {
+            cbMetodo.setValue(g.getMetodoPago());
         }
     }
 
@@ -67,7 +87,17 @@ public class MovimientoFormController {
             Movimiento m = esGasto ? new Gasto(idUsuario, monto, dpFecha.getValue(), descripcion, cbMetodo.getValue())
                     : new Ingreso(idUsuario, monto, dpFecha.getValue(), descripcion);
             m.setIdCategoria(cbCategoria.getValue().getIdCategoria());
-            new MovimientoDAO().registrar(m);
+            MovimientoDAO dao = new MovimientoDAO();
+            if (editando != null) {
+                m.setIdMovimiento(editando.getIdMovimiento());
+                m.setOrigen(editando.getOrigen());
+                if (!dao.actualizar(m)) {
+                    lblMensaje.setText("El movimiento ya no existe.");
+                    return;
+                }
+            } else {
+                dao.registrar(m);
+            }
             guardado = true;
             cerrar();
         } catch (IllegalArgumentException ex) {
