@@ -12,7 +12,9 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.input.MouseButton;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -23,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /** Controlador de Finanzas.fxml: movimientos del mes, totales y balance (HU-06, HU-07). */
 public class FinanzasController {
@@ -62,6 +65,15 @@ public class FinanzasController {
         colTipo.setCellFactory(Celdas.insignia(t -> "Gasto".equals(t) ? "insignia-error" : "insignia-exito"));
         colMonto.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().efectoEnBalance()));
         colMonto.setCellFactory(Celdas.montoConSigno());
+        tabla.setRowFactory(tv -> {
+            TableRow<Movimiento> fila = new TableRow<>();
+            fila.setOnMouseClicked(e -> {
+                if (e.getClickCount() == 2 && e.getButton() == MouseButton.PRIMARY && !fila.isEmpty()) {
+                    editar(fila.getItem());
+                }
+            });
+            return fila;
+        });
         // un pago de deuda registrado en otra pestaña también es un gasto: se recarga al volver
         tabMovimientos.selectedProperty().addListener((obs, antes, seleccionada) -> {
             if (seleccionada) {
@@ -73,8 +85,8 @@ public class FinanzasController {
 
     @FXML private void onMesAnterior()  { mes = mes.minusMonths(1); cargar(); }
     @FXML private void onMesSiguiente() { mes = mes.plusMonths(1); cargar(); }
-    @FXML private void onNuevoGasto()   { abrirFormulario(true); }
-    @FXML private void onNuevoIngreso() { abrirFormulario(false); }
+    @FXML private void onNuevoGasto()   { abrirFormulario("Nuevo gasto", f -> f.preparar(true)); }
+    @FXML private void onNuevoIngreso() { abrirFormulario("Nuevo ingreso", f -> f.preparar(false)); }
 
     @FXML
     private void onEliminar() {
@@ -93,10 +105,24 @@ public class FinanzasController {
         }
     }
 
-    private void abrirFormulario(boolean esGasto) {
+    /** Abre el formulario con los datos guardados del movimiento seleccionado. */
+    private void editar(Movimiento seleccionado) {
+        try {
+            Movimiento original = movimientoDAO.buscar(Sesion.getUsuario().getIdUsuario(), seleccionado.getIdMovimiento());
+            if (original == null) {
+                cargar();
+                return;
+            }
+            abrirFormulario(original instanceof Gasto ? "Editar gasto" : "Editar ingreso", f -> f.prepararEdicion(original));
+        } catch (SQLException ex) {
+            Interfaz.error("No se pudo abrir el movimiento.", ex);
+        }
+    }
+
+    private void abrirFormulario(String titulo, Consumer<MovimientoFormController> preparar) {
         try {
             MovimientoFormController form = MainApp.abrirDialogo(tabla.getScene().getWindow(), "MovimientoForm.fxml",
-                    esGasto ? "Nuevo gasto" : "Nuevo ingreso", (MovimientoFormController f) -> f.preparar(esGasto));
+                    titulo, preparar);
             if (form.isGuardado()) {
                 cargar();
             }

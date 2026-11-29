@@ -25,6 +25,9 @@ import java.util.Map;
  */
 public class MovimientoDAO {
 
+    /** Columnas fijas de la tabla Movimiento. */
+    private static final String COLUMNAS = "idMovimiento, idCategoria, tipo, monto, fecha, descripcion, metodoPago, origen";
+
     /** Inserta un ingreso o gasto y devuelve su id generado. */
     public int registrar(Movimiento m) throws SQLException {
         String sql = "INSERT INTO Movimiento (idUsuario, idCategoria, tipo, monto, fecha, descripcion, metodoPago, origen) "
@@ -32,17 +35,7 @@ public class MovimientoDAO {
         Connection con = ConexionBD.obtener();
         try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, m.getIdUsuario());
-            if (m.getIdCategoria() == null) {
-                ps.setNull(2, Types.INTEGER);
-            } else {
-                ps.setInt(2, m.getIdCategoria());
-            }
-            ps.setString(3, m.getTipo());
-            ps.setBigDecimal(4, m.getMonto());
-            ps.setDate(5, Date.valueOf(m.getFecha()));
-            ps.setString(6, m.getDescripcion());
-            ps.setString(7, m instanceof Gasto g ? g.getMetodoPago() : null);
-            ps.setString(8, m.getOrigen().name());
+            asignarDatos(ps, m, 2);
             ps.executeUpdate();
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 rs.next();
@@ -53,9 +46,36 @@ public class MovimientoDAO {
         }
     }
 
+    /** Actualiza los datos del movimiento (solo si pertenece al usuario). */
+    public boolean actualizar(Movimiento m) throws SQLException {
+        String sql = "UPDATE Movimiento SET idCategoria = ?, tipo = ?, monto = ?, fecha = ?, "
+                + "descripcion = ?, metodoPago = ?, origen = ? "
+                + "WHERE idMovimiento = ? AND idUsuario = ?";
+        Connection con = ConexionBD.obtener();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            asignarDatos(ps, m, 1);
+            ps.setInt(8, m.getIdMovimiento());
+            ps.setInt(9, m.getIdUsuario());
+            return ps.executeUpdate() == 1;
+        }
+    }
+
+    /** Devuelve el movimiento del usuario o null si no existe o pertenece a otro. */
+    public Movimiento buscar(int idUsuario, int idMovimiento) throws SQLException {
+        String sql = "SELECT " + COLUMNAS + " FROM Movimiento WHERE idMovimiento = ? AND idUsuario = ?";
+        Connection con = ConexionBD.obtener();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idMovimiento);
+            ps.setInt(2, idUsuario);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? leer(rs, idUsuario) : null;
+            }
+        }
+    }
+
     /** Movimientos del usuario en el mes indicado, del más reciente al más antiguo. */
     public List<Movimiento> listarDelMes(int idUsuario, YearMonth mes) throws SQLException {
-        String sql = "SELECT idMovimiento, idCategoria, tipo, monto, fecha, descripcion, metodoPago, origen "
+        String sql = "SELECT " + COLUMNAS + " "
                 + "FROM Movimiento WHERE idUsuario = ? AND fecha >= ? AND fecha < ? ORDER BY fecha DESC, idMovimiento DESC";
         Connection con = ConexionBD.obtener();
         try (PreparedStatement ps = con.prepareStatement(sql)) {
@@ -101,6 +121,20 @@ public class MovimientoDAO {
             ps.setInt(2, idUsuario);
             ps.executeUpdate();
         }
+    }
+
+    private static void asignarDatos(PreparedStatement ps, Movimiento m, int inicio) throws SQLException {
+        if (m.getIdCategoria() == null) {
+            ps.setNull(inicio, Types.INTEGER);
+        } else {
+            ps.setInt(inicio, m.getIdCategoria());
+        }
+        ps.setString(inicio + 1, m.getTipo());
+        ps.setBigDecimal(inicio + 2, m.getMonto());
+        ps.setDate(inicio + 3, Date.valueOf(m.getFecha()));
+        ps.setString(inicio + 4, m.getDescripcion());
+        ps.setString(inicio + 5, m instanceof Gasto g ? g.getMetodoPago() : null);
+        ps.setString(inicio + 6, m.getOrigen().name());
     }
 
     private static Movimiento leer(ResultSet rs, int idUsuario) throws SQLException {

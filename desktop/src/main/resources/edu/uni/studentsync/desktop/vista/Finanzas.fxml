@@ -68,8 +68,9 @@
                 </HBox>
 
                 <VBox styleClass="tarjeta, tarjeta-tabla" VBox.vgrow="ALWAYS">
-                    <HBox alignment="CENTER_LEFT" style="-fx-padding: 6 6 2 8;">
+                    <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 6 6 2 8;">
                         <Label text="Movimientos del mes" styleClass="subtitulo"/>
+                        <Label text="Doble clic para editar." styleClass="texto-pequeno"/>
                         <Region HBox.hgrow="ALWAYS"/>
                         <Button text="Eliminar" styleClass="boton-peligro" onAction="#onEliminar">
                             <graphic><Iconos fx:factory="eliminar"/></graphic>
