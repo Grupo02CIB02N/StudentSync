@@ -333,6 +333,9 @@
 .bloque-cruce { -fx-border-color: #8b0000; -fx-border-width: 1; -fx-border-radius: 8; } /* cruce de horario */
 .celda-mes { -fx-border-color: -color-borde; -fx-border-width: 0 0 1 1; -fx-padding: 6; -fx-cursor: hand; }
 .celda-mes:hover { -fx-background-color: -color-superficie-alt; }
+/* "+N más" de la vista mensual: enlace que abre la semana del día (el color cambia solo con el tema) */
+.enlace-mas { -fx-text-fill: -color-primario-texto; -fx-font-weight: bold; -fx-cursor: hand; }
+.enlace-mas:hover { -fx-underline: true; }
 
 /* ---------- Vincular Telegram ---------- */
 .codigo-vinculo {
