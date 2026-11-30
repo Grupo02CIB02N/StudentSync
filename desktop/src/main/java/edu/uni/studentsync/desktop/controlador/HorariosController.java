@@ -14,6 +14,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
@@ -27,6 +28,7 @@ import java.sql.SQLException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
@@ -206,7 +208,22 @@ public class HorariosController {
             int totalCarriles = cruce ? carrilesDelCruce(i, delDia, carriles) : 1;
             columna.getChildren().add(bloque(a, columna, carril, totalCarriles, cruce));
         }
+        // doble clic en un hueco vacío crea una actividad en esa fecha y hora (los clics en bloques se consumen en pintar())
+        columna.setOnMouseClicked(e -> {
+            if (e.getClickCount() == 2 && e.getButton() == MouseButton.PRIMARY) {
+                LocalTime hora = horaEnPosicion(e.getY());
+                abrirFormulario("Nueva actividad", f -> f.preparar(dia, hora));
+            }
+        });
         return columna;
+    }
+
+    /** Convierte la posición Y de la columna en una hora redondeada a intervalos de 30 minutos. */
+    static LocalTime horaEnPosicion(double y) {
+        int minutos = (int) Math.round((y / ALTO_HORA) * 60.0 / 30.0) * 30;
+        int maxMinutos = (HORA_FIN - HORA_INICIO - 1) * 60;
+        minutos = Math.max(0, Math.min(maxMinutos, minutos));
+        return LocalTime.of(HORA_INICIO, 0).plusMinutes(minutos);
     }
 
     /** Carril de cada actividad: la primera columna libre cuando empieza (las listas vienen ordenadas por inicio). */

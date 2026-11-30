@@ -55,6 +55,38 @@ public class DeudaDAO {
         }
     }
 
+    /** Devuelve la deuda del usuario o null si no existe o pertenece a otro. */
+    public Deuda buscar(int idUsuario, int idDeuda) throws SQLException {
+        Connection con = ConexionBD.obtener();
+        try (PreparedStatement ps = con.prepareStatement(SELECT + "AND idDeuda = ?")) {
+            ps.setInt(1, idUsuario);
+            ps.setInt(2, idDeuda);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? leer(rs, idUsuario) : null;
+            }
+        }
+    }
+
+    /**
+     * Actualiza el acreedor y la fecha de vencimiento de una deuda sin modificar el monto pagado,
+     * el total ni el estado (solo si pertenece al usuario).
+     */
+    public boolean actualizarDatos(int idUsuario, int idDeuda, String acreedor, LocalDate fechaVencimiento)
+            throws SQLException {
+        if (acreedor == null || acreedor.isBlank()) {
+            throw new IllegalArgumentException("Indique a quién le debe.");
+        }
+        String sql = "UPDATE Deuda SET acreedor = ?, fechaVencimiento = ? WHERE idDeuda = ? AND idUsuario = ?";
+        Connection con = ConexionBD.obtener();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, acreedor.trim());
+            ps.setDate(2, fechaVencimiento == null ? null : Date.valueOf(fechaVencimiento));
+            ps.setInt(3, idDeuda);
+            ps.setInt(4, idUsuario);
+            return ps.executeUpdate() == 1;
+        }
+    }
+
     /** Registra un pago en efectivo. Ver {@link #registrarPago(int, int, BigDecimal, LocalDate, String)}. */
     public Deuda.Estado registrarPago(int idUsuario, int idDeuda, BigDecimal monto, LocalDate fecha) throws SQLException {
         return registrarPago(idUsuario, idDeuda, monto, fecha, "Efectivo");

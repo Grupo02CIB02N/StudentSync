@@ -14,12 +14,13 @@
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.DeudasController"
       spacing="16" style="-fx-padding: 18 0 0 0;">
     <VBox styleClass="tarjeta">
-        <Label text="Nueva deuda" styleClass="subtitulo"/>
+        <Label fx:id="lblFormulario" text="Nueva deuda" styleClass="subtitulo"/>
         <HBox spacing="8" alignment="CENTER_LEFT">
             <TextField fx:id="txtAcreedor" promptText="¿A quién le debes?" HBox.hgrow="ALWAYS"/>
             <TextField fx:id="txtMonto" promptText="Monto S/" prefColumnCount="6"/>
             <DatePicker fx:id="dpVence" promptText="Vence (opcional)"/>
-            <Button text="Agregar" styleClass="boton-primario" onAction="#onAgregar">
+            <Button fx:id="btnCancelarEdicion" text="Cancelar" visible="false" managed="false" onAction="#onCancelarEdicion"/>
+            <Button fx:id="btnGuardar" text="Agregar" styleClass="boton-primario" onAction="#onGuardar">
                 <graphic><Iconos fx:factory="mas"/></graphic>
             </Button>
         </HBox>

@@ -27,6 +27,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,6 +40,7 @@ public class ActividadFormController {
 
     private static final Map<String, Integer> RECORDATORIOS = new LinkedHashMap<>();
     private static final String[] LETRAS_DIAS = {"L", "M", "X", "J", "V", "S", "D"};
+    private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
 
     static {
         RECORDATORIOS.put("Sin recordatorio", null);
@@ -102,6 +104,16 @@ public class ActividadFormController {
         } catch (SQLException ex) {
             lblMensaje.setText("No se pudieron cargar las categorías.");
             ex.printStackTrace();
+        }
+    }
+
+    /** Prepara el formulario para una actividad nueva en la fecha y hora de inicio indicadas. */
+    public void preparar(LocalDate fecha, LocalTime horaInicio) {
+        preparar(fecha);
+        if (horaInicio != null) {
+            txtInicio.setText(horaInicio.format(FORMATO_HORA));
+            LocalTime horaFin = horaInicio.getHour() >= 23 ? LocalTime.of(23, 59) : horaInicio.plusHours(1);
+            txtFin.setText(horaFin.format(FORMATO_HORA));
         }
     }
 
