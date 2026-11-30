@@ -2,6 +2,7 @@
 
 <?import edu.uni.studentsync.desktop.Iconos?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
@@ -25,11 +26,12 @@
         </Button>
     </HBox>
     <Label fx:id="lblMensaje" wrapText="true" styleClass="mensaje-error"/>
+    <CheckBox fx:id="chkVerCompletadas" text="Ver completadas" onAction="#onAlternarCompletadas"/>
     <ListView fx:id="lista" VBox.vgrow="ALWAYS">
-        <placeholder><Label text="No tienes tareas pendientes."/></placeholder>
+        <placeholder><Label fx:id="lblListaVacia" text="No tienes tareas pendientes."/></placeholder>
     </ListView>
     <HBox alignment="CENTER_LEFT">
-        <Label text="Marca la casilla al terminar." styleClass="texto-pequeno"/>
+        <Label text="Marca al terminar · Doble clic para editar." styleClass="texto-pequeno"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Button text="Eliminar" styleClass="boton-peligro" onAction="#onEliminar">
             <graphic><Iconos fx:factory="eliminar"/></graphic>

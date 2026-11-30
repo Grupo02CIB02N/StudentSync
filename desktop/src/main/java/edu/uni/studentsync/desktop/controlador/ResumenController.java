@@ -18,6 +18,7 @@ import javafx.scene.chart.PieChart;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -28,6 +29,7 @@ import javafx.scene.shape.Circle;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.YearMonth;
@@ -72,7 +74,7 @@ public class ResumenController {
         lblMes.setText("Así va tu " + nombreMes + ".");
         // el hueco de la dona crece con el gráfico
         huecoDona.radiusProperty().bind(Bindings.min(graficoGastos.widthProperty(), graficoGastos.heightProperty()).multiply(0.27));
-        listaActividades.setCellFactory(Celdas.lista(this::filaActividad));
+        listaActividades.setCellFactory(Celdas.lista(this::filaActividad, this::abrirEnHorarios));
         listaVencidas.setCellFactory(Celdas.lista(this::filaTarea));
         listaPresupuestos.setCellFactory(Celdas.lista(this::filaPresupuesto));
         try {
@@ -173,7 +175,19 @@ public class ResumenController {
         detalle.getStyleClass().add("texto-pequeno");
         HBox fila = new HBox(12, chip, barra, new VBox(2, titulo, detalle));
         fila.setAlignment(Pos.CENTER_LEFT);
+        Tooltip.install(fila, new Tooltip("Doble clic para ver en Horarios"));
         return fila;
+    }
+
+    /** Navega a Horarios en la semana de la actividad seleccionada con doble clic. */
+    private void abrirEnHorarios(Actividad a) {
+        if (a == null || listaActividades.getScene() == null) {
+            return;
+        }
+        if (listaActividades.getScene().getRoot().getProperties().get(PrincipalController.class) instanceof PrincipalController principal) {
+            LocalDate fecha = a.getInicio().toLocalDate();
+            principal.mostrar("Horarios.fxml", (HorariosController h) -> h.irAFecha(fecha));
+        }
     }
 
     private Node filaTarea(Tarea t) {

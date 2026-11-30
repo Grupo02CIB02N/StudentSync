@@ -8,6 +8,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
@@ -19,6 +20,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
@@ -118,26 +120,41 @@ final class Celdas {
 
     /** Celda de lista que dibuja cada elemento con el nodo que devuelve dibujar. */
     static <T> Callback<ListView<T>, ListCell<T>> lista(Function<T, Node> dibujar) {
-        return vista -> new ListCell<>() {
-            {
-                setPrefWidth(0); // la celda se ajusta al ancho de la lista: sin barra horizontal
-            }
+        return lista(dibujar, null);
+    }
 
-            @Override
-            protected void updateItem(T elemento, boolean vacia) {
-                super.updateItem(elemento, vacia);
-                setText(null);
-                if (vacia || elemento == null) {
-                    setGraphic(null);
-                    return;
+    /** Celda de lista con soporte opcional para doble clic primario sobre un elemento. */
+    static <T> Callback<ListView<T>, ListCell<T>> lista(Function<T, Node> dibujar, Consumer<T> alDobleClic) {
+        return vista -> {
+            ListCell<T> celda = new ListCell<>() {
+                {
+                    setPrefWidth(0); // la celda se ajusta al ancho de la lista: sin barra horizontal
                 }
-                Node nodo = dibujar.apply(elemento);
-                if (nodo instanceof Region fila) { // la fila ocupa todo el ancho (montos alineados a la derecha)
-                    fila.setMinWidth(0);
-                    fila.prefWidthProperty().bind(widthProperty().subtract(16));
+
+                @Override
+                protected void updateItem(T elemento, boolean vacia) {
+                    super.updateItem(elemento, vacia);
+                    setText(null);
+                    if (vacia || elemento == null) {
+                        setGraphic(null);
+                        return;
+                    }
+                    Node nodo = dibujar.apply(elemento);
+                    if (nodo instanceof Region fila) { // la fila ocupa todo el ancho (montos alineados a la derecha)
+                        fila.setMinWidth(0);
+                        fila.prefWidthProperty().bind(widthProperty().subtract(16));
+                    }
+                    setGraphic(nodo);
                 }
-                setGraphic(nodo);
+            };
+            if (alDobleClic != null) {
+                celda.setOnMouseClicked(e -> {
+                    if (e.getClickCount() == 2 && e.getButton() == MouseButton.PRIMARY && !celda.isEmpty()) {
+                        alDobleClic.accept(celda.getItem());
+                    }
+                });
             }
+            return celda;
         };
     }
 

@@ -29,3 +29,4 @@
 .logo { -fx-image: url("img/logo-blanco.png"); }
 .chart-pie-label { -fx-fill: -color-texto; }
 .bloque-cruce { -fx-border-color: #ff8a80; } /* cruce de horario: borde claro sobre fondo oscuro */
+.tarea-completada { -fx-text-fill: -color-texto-suave; -fx-opacity: 0.68; }
