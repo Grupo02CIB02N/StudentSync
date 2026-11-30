@@ -14,13 +14,14 @@
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="edu.uni.studentsync.desktop.controlador.GastosFijosController"
       spacing="16" style="-fx-padding: 18 0 0 0;">
     <VBox styleClass="tarjeta">
-        <Label text="Nuevo gasto fijo" styleClass="subtitulo"/>
+        <Label fx:id="lblFormulario" text="Nuevo gasto fijo" styleClass="subtitulo"/>
         <HBox spacing="8" alignment="CENTER_LEFT">
             <TextField fx:id="txtDescripcion" promptText="Descripción (pasaje mensual)" HBox.hgrow="ALWAYS"/>
             <TextField fx:id="txtMonto" promptText="Monto S/" prefColumnCount="6"/>
             <TextField fx:id="txtDia" promptText="Día (1-31)" prefColumnCount="5"/>
             <ComboBox fx:id="cbCategoria" promptText="Categoría"/>
-            <Button text="Agregar" styleClass="boton-primario" onAction="#onAgregar">
+            <Button fx:id="btnCancelarEdicion" text="Cancelar" visible="false" managed="false" onAction="#onCancelarEdicion"/>
+            <Button fx:id="btnGuardar" text="Agregar" styleClass="boton-primario" onAction="#onGuardar">
                 <graphic><Iconos fx:factory="mas"/></graphic>
             </Button>
         </HBox>

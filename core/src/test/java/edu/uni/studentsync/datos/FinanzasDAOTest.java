@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -86,5 +88,49 @@ class FinanzasDAOTest extends PruebaIntegracionBD {
         assertEquals(1, dao.listar(idUsuario).size());
         dao.desactivar(idUsuario, id);
         assertTrue(dao.listar(idUsuario).isEmpty());
+    }
+
+    @Test
+    void gastoFijoSeActualizaYFiltraPorUsuario() throws SQLException {
+        GastoFijoDAO dao = new GastoFijoDAO();
+        int id = dao.registrar(new GastoFijo(idUsuario, "Internet", new BigDecimal("80.00"), 5));
+
+        GastoFijo editado = new GastoFijo(idUsuario, "Internet fibra", new BigDecimal("95.50"), 10);
+        editado.setIdGastoFijo(id);
+        editado.setIdCategoria(idComida);
+        assertTrue(dao.actualizar(editado));
+
+        GastoFijo guardado = dao.buscar(idUsuario, id);
+        assertEquals("Internet fibra", guardado.getDescripcion());
+        assertEquals(new BigDecimal("95.50"), guardado.getMonto());
+        assertEquals(10, guardado.getDiaPago());
+        assertEquals(idComida, guardado.getIdCategoria());
+
+        int otroUsuario = new UsuarioDAO().registrar("otro_gf", "Otro", "otro.gf@uni.pe", "clave123".toCharArray());
+        GastoFijo ajeno = new GastoFijo(otroUsuario, "Alterado", new BigDecimal("1.00"), 1);
+        ajeno.setIdGastoFijo(id);
+        assertFalse(dao.actualizar(ajeno));
+        assertNull(dao.buscar(otroUsuario, id));
+        assertEquals("Internet fibra", dao.buscar(idUsuario, id).getDescripcion());
+    }
+
+    @Test
+    void deudaActualizaDatosSinCambiarSaldoNiEstado() throws SQLException {
+        DeudaDAO dao = new DeudaDAO();
+        int id = dao.registrar(new Deuda(idUsuario, "Amigo", new BigDecimal("200.00"), MES.atDay(15)));
+        dao.registrarPago(idUsuario, id, new BigDecimal("50.00"), MES.atDay(1));
+
+        assertTrue(dao.actualizarDatos(idUsuario, id, "Amigo de facultad", MES.atDay(25)));
+        Deuda actualizada = dao.buscar(idUsuario, id);
+        assertEquals("Amigo de facultad", actualizada.getAcreedor());
+        assertEquals(MES.atDay(25), actualizada.getFechaVencimiento());
+        assertEquals(new BigDecimal("50.00"), actualizada.getMontoPagado());
+        assertEquals(new BigDecimal("150.00"), actualizada.saldo());
+        assertEquals(Deuda.Estado.Pendiente, actualizada.getEstado());
+
+        int otroUsuario = new UsuarioDAO().registrar("otro_deu", "Otro", "otro.deu@uni.pe", "clave123".toCharArray());
+        assertFalse(dao.actualizarDatos(otroUsuario, id, "Intruso", null));
+        assertNull(dao.buscar(otroUsuario, id));
+        assertEquals("Amigo de facultad", dao.buscar(idUsuario, id).getAcreedor());
     }
 }

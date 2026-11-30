@@ -13,11 +13,14 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
- * Menú del bot y consultas instantáneas (/hoy, /manana, /tareas, /saldo).
+ * Menú del bot y consultas instantáneas (/hoy, /manana, /semana, /tareas, /saldo).
  * Estas consultas leen la BD con los DAO y nunca llaman a la IA (0 tokens).
  */
 public class MenuBot {
@@ -27,6 +30,7 @@ public class MenuBot {
             new String[]{"menu", "Ver todas las opciones"},
             new String[]{"hoy", "Agenda de hoy (al instante)"},
             new String[]{"manana", "Agenda de mañana (al instante)"},
+            new String[]{"semana", "Agenda de los próximos 7 días (al instante)"},
             new String[]{"tareas", "Tareas pendientes (al instante)"},
             new String[]{"saldo", "Balance del mes (al instante)"},
             new String[]{"ayuda", "Ejemplos de mensajes"},
@@ -36,6 +40,7 @@ public class MenuBot {
     private static final Locale PERU = Locale.of("es", "PE");
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM HH:mm");
+    private static final DateTimeFormatter DIA_SEMANA = DateTimeFormatter.ofPattern("EEE dd/MM", PERU);
 
     private final ActividadDAO actividadDAO = new ActividadDAO();
     private final TareaDAO tareaDAO = new TareaDAO();
@@ -49,7 +54,7 @@ public class MenuBot {
         String cuota = usadasIA < 0 ? "" : " · te quedan " + Math.max(0, cuotaIA - usadasIA) + " de " + cuotaIA + " hoy";
         return "📋 Menú de StudentSync\n\n"
                 + "⚡ Al instante (sin IA)\n"
-                + "/hoy · /manana — tu agenda\n"
+                + "/hoy · /manana · /semana — tu agenda\n"
                 + "/tareas — tareas pendientes\n"
                 + "/saldo — balance del mes\n"
                 + "gasto 12.50 almuerzo · ingreso 200 propina\n"
@@ -71,6 +76,8 @@ public class MenuBot {
             case "/hoy" -> agenda("Hoy", actividadDAO.listarEntre(idUsuario, hoy.atStartOfDay(), hoy.plusDays(1).atStartOfDay()));
             case "/manana" -> agenda("Mañana",
                     actividadDAO.listarEntre(idUsuario, hoy.plusDays(1).atStartOfDay(), hoy.plusDays(2).atStartOfDay()));
+            case "/semana" -> agendaSemana(hoy,
+                    actividadDAO.listarEntre(idUsuario, hoy.atStartOfDay(), hoy.plusDays(7).atStartOfDay()));
             case "/tareas" -> tareas(tareaDAO.listarPendientes(idUsuario), ahora);
             case "/saldo" -> saldo(movimientoDAO.balanceDelMes(idUsuario, YearMonth.from(hoy)), YearMonth.from(hoy));
             default -> null;
@@ -89,11 +96,44 @@ public class MenuBot {
             return dia + " no tienes actividades. 🎉";
         }
         StringBuilder sb = new StringBuilder("📅 " + dia + ":\n");
+        agregarActividades(sb, actividades);
+        return sb.toString().trim();
+    }
+
+    /** Agenda de los próximos 7 días agrupada por día (sin llamar a la IA). */
+    static String agendaSemana(LocalDate desde, List<Actividad> actividades) {
+        if (actividades.isEmpty()) {
+            return "No tienes actividades en los próximos 7 días. 🎉";
+        }
+        Map<LocalDate, List<Actividad>> porDia = new TreeMap<>();
+        for (Actividad a : actividades) {
+            porDia.computeIfAbsent(a.getInicio().toLocalDate(), f -> new ArrayList<>()).add(a);
+        }
+        StringBuilder sb = new StringBuilder("📅 Próximos 7 días:\n");
+        for (Map.Entry<LocalDate, List<Actividad>> entrada : porDia.entrySet()) {
+            sb.append('\n').append(etiquetaDia(entrada.getKey(), desde)).append(":\n");
+            agregarActividades(sb, entrada.getValue());
+        }
+        return sb.toString().trim();
+    }
+
+    private static void agregarActividades(StringBuilder sb, List<Actividad> actividades) {
         for (Actividad a : actividades) {
             sb.append("• ").append(a.getInicio().format(HORA)).append("–").append(a.getFin().format(HORA))
                     .append(" ").append(a.getTipo()).append(" · ").append(a.getTitulo()).append('\n');
         }
-        return sb.toString().trim();
+    }
+
+    private static String etiquetaDia(LocalDate fecha, LocalDate hoy) {
+        String corto = fecha.format(DIA_SEMANA).replace(".", "");
+        String capitalizado = Character.toUpperCase(corto.charAt(0)) + corto.substring(1);
+        if (fecha.equals(hoy)) {
+            return "Hoy (" + capitalizado + ")";
+        }
+        if (fecha.equals(hoy.plusDays(1))) {
+            return "Mañana (" + capitalizado + ")";
+        }
+        return capitalizado;
     }
 
     static String tareas(List<Tarea> pendientes, LocalDateTime ahora) {

@@ -49,4 +49,21 @@ class MenuBotTest {
         assertEquals("💰 Balance de noviembre: S/ -12.50 (gastaste más de lo que ingresó)",
                 MenuBot.saldo(new BigDecimal("-12.50"), YearMonth.of(2026, 11)));
     }
+
+    @Test
+    void semanaAgrupaPorDiaYFiguraEnMenuYComandos() {
+        assertTrue(MenuBot.COMANDOS.stream().anyMatch(c -> "semana".equals(c[0])));
+        assertTrue(MenuBot.menu(0, 30, 60).contains("/semana"));
+        assertEquals("No tienes actividades en los próximos 7 días. 🎉",
+                MenuBot.agendaSemana(AHORA.toLocalDate(), List.of()));
+
+        Examen hoy = new Examen(1, "Parcial", "CB102", AHORA.withHour(8), AHORA.withHour(10));
+        Clase pasadoManana = new Clase(1, "Física", AHORA.plusDays(2).withHour(14), AHORA.plusDays(2).withHour(16), null, null);
+        String respuesta = MenuBot.agendaSemana(AHORA.toLocalDate(), List.of(hoy, pasadoManana));
+        assertTrue(respuesta.startsWith("📅 Próximos 7 días:"));
+        assertTrue(respuesta.contains("Hoy ("));
+        assertTrue(respuesta.contains("• 08:00–10:00 Examen · Parcial"));
+        assertTrue(respuesta.contains("• 14:00–16:00 Clase · Física"));
+        assertTrue(respuesta.indexOf("Examen · Parcial") < respuesta.indexOf("Clase · Física"));
+    }
 }

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -89,5 +90,13 @@ class HorariosControllerTest {
         assertEquals(LocalDate.of(2026, 11, 30), HorariosController.lunesDe(LocalDate.of(2026, 11, 30)));
         assertEquals(LocalDate.of(2026, 11, 30), HorariosController.lunesDe(LocalDate.of(2026, 12, 3)));
         assertEquals(LocalDate.of(2026, 11, 30), HorariosController.lunesDe(LocalDate.of(2026, 12, 6)));
+    }
+
+    @Test
+    void horaEnPosicionRedondeaAMediaHoraYRespetaLimites() {
+        assertEquals(LocalTime.of(6, 0), HorariosController.horaEnPosicion(-10));
+        assertEquals(LocalTime.of(8, 0), HorariosController.horaEnPosicion(88));
+        assertEquals(LocalTime.of(8, 30), HorariosController.horaEnPosicion(110));
+        assertEquals(LocalTime.of(23, 0), HorariosController.horaEnPosicion(5000));
     }
 }

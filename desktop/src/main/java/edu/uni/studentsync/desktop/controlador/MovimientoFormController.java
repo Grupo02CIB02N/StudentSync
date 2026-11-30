@@ -21,6 +21,9 @@ import java.time.LocalDate;
 /** Controlador de MovimientoForm.fxml: registra un ingreso o un gasto (HU-06, RF-02). */
 public class MovimientoFormController {
 
+    /** Límite de la columna descripcion (NVARCHAR(150) en 01_ddl.sql). */
+    static final int MAX_DESCRIPCION = 150;
+
     @FXML private Label lblTitulo;
     @FXML private TextField txtMonto;
     @FXML private DatePicker dpFecha;
@@ -75,15 +78,17 @@ public class MovimientoFormController {
     @FXML
     private void onGuardar() {
         try {
-            if (dpFecha.getValue() == null) {
-                throw new IllegalArgumentException("Elija la fecha.");
+            String error = validar(txtMonto.getText(), dpFecha.getValue(), LocalDate.now(), txtDescripcion.getText());
+            if (error != null) {
+                throw new IllegalArgumentException(error);
             }
             if (cbCategoria.getValue() == null) {
                 throw new IllegalArgumentException("Elija una categoría.");
             }
             BigDecimal monto = Movimiento.leerMonto(txtMonto.getText());
             int idUsuario = Sesion.getUsuario().getIdUsuario();
-            String descripcion = txtDescripcion.getText().isBlank() ? null : txtDescripcion.getText().trim();
+            String descripcion = txtDescripcion.getText() == null || txtDescripcion.getText().isBlank()
+                    ? null : txtDescripcion.getText().trim();
             Movimiento m = esGasto ? new Gasto(idUsuario, monto, dpFecha.getValue(), descripcion, cbMetodo.getValue())
                     : new Ingreso(idUsuario, monto, dpFecha.getValue(), descripcion);
             m.setIdCategoria(cbCategoria.getValue().getIdCategoria());
@@ -106,6 +111,31 @@ public class MovimientoFormController {
             lblMensaje.setText("No se pudo guardar. Intente nuevamente.");
             ex.printStackTrace();
         }
+    }
+
+    /**
+     * Valida los datos del formulario antes de guardar: monto positivo con hasta 2 decimales,
+     * fecha no posterior a hoy y descripción dentro del límite de la BD. Devuelve el mensaje o null si es válido.
+     */
+    static String validar(String textoMonto, LocalDate fecha, LocalDate hoy, String descripcion) {
+        if (textoMonto == null || textoMonto.isBlank()) {
+            return "El monto es obligatorio.";
+        }
+        try {
+            Movimiento.leerMonto(textoMonto);
+        } catch (IllegalArgumentException ex) {
+            return ex.getMessage();
+        }
+        if (fecha == null) {
+            return "Elija la fecha.";
+        }
+        if (fecha.isAfter(hoy)) {
+            return "La fecha no puede ser posterior a hoy.";
+        }
+        if (descripcion != null && descripcion.trim().length() > MAX_DESCRIPCION) {
+            return "La descripción no puede pasar de " + MAX_DESCRIPCION + " caracteres.";
+        }
+        return null;
     }
 
     @FXML
