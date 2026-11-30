@@ -356,3 +356,5 @@
     -fx-border-color: transparent transparent transparent -color-borde;
 }
 .tarea-vencida { -fx-text-fill: -color-error; }
+.tarea-completada { -fx-text-fill: -color-texto-suave; -fx-opacity: 0.75; }
+.tarea-completada .text { -fx-strikethrough: true; }

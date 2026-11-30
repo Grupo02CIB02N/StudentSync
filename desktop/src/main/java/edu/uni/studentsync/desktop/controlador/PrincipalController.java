@@ -9,6 +9,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
@@ -23,6 +24,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /** Controlador de Principal.fxml: menú lateral desplegable, tema y navegación entre secciones. */
 public class PrincipalController {
@@ -51,6 +53,7 @@ public class PrincipalController {
 
     @FXML
     private void initialize() {
+        raiz.getProperties().put(PrincipalController.class, this);
         lblUsuario.setText(Sesion.getUsuario().getNombres());
         lblCorreo.setText(Sesion.getUsuario().getEmail());
         lblAvatar.setText(iniciales(Sesion.getUsuario().getNombres()));
@@ -145,8 +148,18 @@ public class PrincipalController {
 
     /** Carga una vista dentro del área central sin cambiar de ventana y marca su botón. */
     public void mostrar(String vista) {
+        mostrar(vista, null);
+    }
+
+    /** Carga una vista dentro del área central, la prepara antes de mostrarla si hace falta y marca su botón. */
+    public <T> void mostrar(String vista, Consumer<T> preparar) {
         try {
-            raiz.setCenter(FXMLLoader.load(getClass().getResource(MainApp.RUTA_VISTAS + vista)));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(MainApp.RUTA_VISTAS + vista));
+            Parent contenido = loader.load();
+            if (preparar != null) {
+                preparar.accept(loader.getController());
+            }
+            raiz.setCenter(contenido);
             botones.forEach((nombre, boton) -> {
                 boton.getStyleClass().remove("boton-nav-activo");
                 if (nombre.equals(vista)) {

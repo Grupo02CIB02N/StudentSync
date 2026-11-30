@@ -96,6 +96,16 @@ public class HorariosController {
     @FXML private void onAnterior()  { referencia = vistaMes() ? referencia.minusMonths(1) : referencia.minusWeeks(1); cargar(); }
     @FXML private void onSiguiente() { referencia = vistaMes() ? referencia.plusMonths(1) : referencia.plusWeeks(1); cargar(); }
 
+    /** Abre la vista semanal en la semana que contiene a la fecha indicada. */
+    public void irAFecha(LocalDate fecha) {
+        if (fecha == null) {
+            return;
+        }
+        referencia = fecha;
+        tgSemana.setSelected(true);
+        onCambiarVista();
+    }
+
     @FXML
     private void onNuevaActividad() {
         abrirFormulario("Nueva actividad", f -> f.preparar(referencia));
@@ -371,5 +381,5 @@ public class HorariosController {
 
     private static double alto() { return (HORA_FIN - HORA_INICIO) * ALTO_HORA; }
 
-    private static LocalDate lunesDe(LocalDate fecha) { return fecha.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)); }
+    static LocalDate lunesDe(LocalDate fecha) { return fecha.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)); }
 }

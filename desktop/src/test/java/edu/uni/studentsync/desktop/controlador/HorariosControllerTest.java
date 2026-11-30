@@ -4,6 +4,7 @@ import edu.uni.studentsync.modelo.Actividad;
 import edu.uni.studentsync.modelo.Evento;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -81,5 +82,12 @@ class HorariosControllerTest {
         for (int i = 0; i < 3; i++) {
             assertEquals(3, HorariosController.carrilesDelCruce(i, tres, carrilesTres));
         }
+    }
+
+    @Test
+    void lunesDeDevuelveElLunesDeLaSemanaDeCualquierFecha() {
+        assertEquals(LocalDate.of(2026, 11, 30), HorariosController.lunesDe(LocalDate.of(2026, 11, 30)));
+        assertEquals(LocalDate.of(2026, 11, 30), HorariosController.lunesDe(LocalDate.of(2026, 12, 3)));
+        assertEquals(LocalDate.of(2026, 11, 30), HorariosController.lunesDe(LocalDate.of(2026, 12, 6)));
     }
 }
