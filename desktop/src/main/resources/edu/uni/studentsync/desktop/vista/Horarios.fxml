@@ -23,7 +23,7 @@
             <HBox spacing="14" alignment="CENTER_LEFT">
                 <VBox spacing="2">
                     <Label text="Horarios" styleClass="titulo"/>
-                    <Label text="Clic en una actividad para editarla o eliminarla." styleClass="texto-suave"/>
+                    <Label text="Clic en una actividad para editarla; doble clic en un espacio vacío para crear una." styleClass="texto-suave"/>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button text="Actividad" styleClass="boton-primario" onAction="#onNuevaActividad">
