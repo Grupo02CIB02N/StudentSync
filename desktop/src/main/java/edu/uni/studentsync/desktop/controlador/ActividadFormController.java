@@ -105,6 +105,19 @@ public class ActividadFormController {
         }
     }
 
+    /** Prepara el formulario para una actividad nueva en la fecha y la hora de inicio indicadas (fin: una hora después). */
+    public void preparar(LocalDate fecha, LocalTime inicio) {
+        preparar(fecha);
+        txtInicio.setText(inicio.toString());
+        txtFin.setText(finPorDefecto(inicio).toString());
+    }
+
+    /** Hora de fin propuesta: una hora después del inicio, sin pasar de las 23:59 (la actividad es de un solo día). */
+    static LocalTime finPorDefecto(LocalTime inicio) {
+        LocalTime fin = inicio.plusHours(1);
+        return fin.isAfter(inicio) ? fin : LocalTime.of(23, 59);
+    }
+
     /**
      * Prepara el formulario para editar una actividad guardada (para una serie, su primera
      * ocurrencia y su patrón; los cambios se aplican a toda la serie).
