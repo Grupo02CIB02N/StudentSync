@@ -9,6 +9,7 @@ import edu.uni.studentsync.modelo.Gasto;
 import edu.uni.studentsync.modelo.Movimiento;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.fxml.FXML;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TableColumn;
@@ -21,6 +22,7 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -30,6 +32,9 @@ import java.util.function.Consumer;
 /** Controlador de Finanzas.fxml: movimientos del mes, totales y balance (HU-06, HU-07). */
 public class FinanzasController {
 
+    static final String TODOS_TIPOS = "Todos los tipos";
+    static final String TODAS_CATEGORIAS = "Todas las categorías";
+    static final String SIN_CATEGORIA = "Sin categoría";
     private static final DateTimeFormatter FORMATO_MES = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.of("es", "PE"));
 
     @FXML private Tab tabMovimientos;
@@ -37,6 +42,9 @@ public class FinanzasController {
     @FXML private Label lblIngresos;
     @FXML private Label lblGastos;
     @FXML private Label lblBalance;
+    @FXML private ComboBox<String> cbTipo;
+    @FXML private ComboBox<String> cbCategoria;
+    @FXML private Label lblTablaVacia;
     @FXML private TableView<Movimiento> tabla;
     @FXML private TableColumn<Movimiento, String> colFecha;
     @FXML private TableColumn<Movimiento, String> colDescripcion;
@@ -48,14 +56,20 @@ public class FinanzasController {
 
     private final MovimientoDAO movimientoDAO = new MovimientoDAO();
     private final Map<Integer, String> categorias = new HashMap<>();
+    private List<Movimiento> movimientosMes = List.of();
     private YearMonth mes = YearMonth.now();
+    private boolean actualizandoFiltros;
 
     @FXML
     private void initialize() {
+        cbTipo.getItems().setAll(TODOS_TIPOS, "Ingreso", "Gasto");
+        cbTipo.setValue(TODOS_TIPOS);
+        cbCategoria.getItems().setAll(TODAS_CATEGORIAS, SIN_CATEGORIA);
+        cbCategoria.setValue(TODAS_CATEGORIAS);
         colFecha.setCellValueFactory(c -> Interfaz.texto(Celdas.fecha(c.getValue().getFecha())));
         colDescripcion.setCellValueFactory(c -> Interfaz.texto(c.getValue().getDescripcion()));
         colDescripcion.setCellFactory(Celdas.titulo());
-        colCategoria.setCellValueFactory(c -> Interfaz.texto(categorias.getOrDefault(c.getValue().getIdCategoria(), "Sin categoría")));
+        colCategoria.setCellValueFactory(c -> Interfaz.texto(nombreCategoria(c.getValue(), categorias)));
         colCategoria.setCellFactory(Celdas.categoria());
         colMetodo.setCellValueFactory(c -> Interfaz.texto(c.getValue() instanceof Gasto g ? g.getMetodoPago() : null));
         colMetodo.setCellFactory(Celdas.insignia(m -> "insignia-neutra"));
@@ -87,6 +101,13 @@ public class FinanzasController {
     @FXML private void onMesSiguiente() { mes = mes.plusMonths(1); cargar(); }
     @FXML private void onNuevoGasto()   { abrirFormulario("Nuevo gasto", f -> f.preparar(true)); }
     @FXML private void onNuevoIngreso() { abrirFormulario("Nuevo ingreso", f -> f.preparar(false)); }
+
+    @FXML
+    private void onFiltrar() {
+        if (!actualizandoFiltros) {
+            aplicarFiltro();
+        }
+    }
 
     @FXML
     private void onEliminar() {
@@ -138,13 +159,60 @@ public class FinanzasController {
         int idUsuario = Sesion.getUsuario().getIdUsuario();
         try {
             categorias.clear();
-            new CategoriaDAO().listar(idUsuario, Categoria.Ambito.Finanzas).forEach(c -> categorias.put(c.getIdCategoria(), c.getNombre()));
-            List<Movimiento> lista = movimientoDAO.listarDelMes(idUsuario, mes);
-            tabla.getItems().setAll(lista);
-            mostrarTotales(lista);
+            List<Categoria> listaCategorias = new CategoriaDAO().listar(idUsuario, Categoria.Ambito.Finanzas);
+            listaCategorias.forEach(c -> categorias.put(c.getIdCategoria(), c.getNombre()));
+            actualizarOpcionesCategoria(listaCategorias);
+            movimientosMes = movimientoDAO.listarDelMes(idUsuario, mes);
+            mostrarTotales(movimientosMes);
+            aplicarFiltro();
         } catch (SQLException ex) {
             Interfaz.error("No se pudieron cargar los movimientos.", ex);
         }
+    }
+
+    private void actualizarOpcionesCategoria(List<Categoria> listaCategorias) {
+        actualizandoFiltros = true;
+        try {
+            String seleccionada = cbCategoria.getValue();
+            List<String> opciones = new ArrayList<>();
+            opciones.add(TODAS_CATEGORIAS);
+            listaCategorias.stream()
+                    .map(Categoria::getNombre)
+                    .filter(n -> !TODAS_CATEGORIAS.equals(n) && !SIN_CATEGORIA.equals(n))
+                    .forEach(opciones::add);
+            opciones.add(SIN_CATEGORIA);
+            cbCategoria.getItems().setAll(opciones);
+            cbCategoria.setValue(seleccionada != null && opciones.contains(seleccionada) ? seleccionada : TODAS_CATEGORIAS);
+        } finally {
+            actualizandoFiltros = false;
+        }
+    }
+
+    private void aplicarFiltro() {
+        tabla.getItems().setAll(filtrar(movimientosMes, cbTipo.getValue(), cbCategoria.getValue(), categorias));
+        if (lblTablaVacia != null) {
+            lblTablaVacia.setText(movimientosMes.isEmpty()
+                    ? "No hay movimientos en este mes. Registra un ingreso o un gasto."
+                    : "Ningún movimiento coincide con el filtro.");
+        }
+    }
+
+    /** Filtra en memoria los movimientos por tipo y nombre de categoría. */
+    static List<Movimiento> filtrar(List<Movimiento> movimientos, String tipo, String categoria,
+                                    Map<Integer, String> categorias) {
+        boolean filtrarTipo = tipo != null && !TODOS_TIPOS.equals(tipo);
+        boolean filtrarCategoria = categoria != null && !TODAS_CATEGORIAS.equals(categoria);
+        if (!filtrarTipo && !filtrarCategoria) {
+            return List.copyOf(movimientos);
+        }
+        return movimientos.stream()
+                .filter(m -> !filtrarTipo || tipo.equals(m.getTipo()))
+                .filter(m -> !filtrarCategoria || categoria.equals(nombreCategoria(m, categorias)))
+                .toList();
+    }
+
+    private static String nombreCategoria(Movimiento m, Map<Integer, String> categorias) {
+        return m.getIdCategoria() == null ? SIN_CATEGORIA : categorias.getOrDefault(m.getIdCategoria(), SIN_CATEGORIA);
     }
 
     private void mostrarTotales(List<Movimiento> lista) {
