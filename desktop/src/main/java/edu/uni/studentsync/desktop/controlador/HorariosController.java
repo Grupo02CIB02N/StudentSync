@@ -27,6 +27,7 @@ import java.sql.SQLException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
@@ -196,7 +197,22 @@ public class HorariosController {
             int totalCarriles = cruce ? carrilesDelCruce(i, delDia, carriles) : 1;
             columna.getChildren().add(bloque(a, columna, carril, totalCarriles, cruce));
         }
+        // doble clic en un hueco: nueva actividad ese día a la hora del clic (los bloques consumen sus propios clics)
+        columna.setOnMouseClicked(e -> {
+            if (e.getClickCount() == 2) {
+                LocalTime hora = horaDeClic(e.getY());
+                abrirFormulario("Nueva actividad", f -> f.preparar(dia, hora));
+            }
+        });
         return columna;
+    }
+
+    /** Convierte la posición vertical de un clic en la columna del día a la hora de inicio (bajo la media hora que se pulsó). */
+    static LocalTime horaDeClic(double y) {
+        int minutos = (int) (Math.max(0, y) * 60 / ALTO_HORA);
+        minutos = minutos / 30 * 30;
+        minutos = Math.min(minutos, (HORA_FIN - HORA_INICIO) * 60 - 30); // la última casilla es 23:30
+        return LocalTime.of(HORA_INICIO, 0).plusMinutes(minutos);
     }
 
     /** Carril de cada actividad: la primera columna libre cuando empieza (las listas vienen ordenadas por inicio). */
