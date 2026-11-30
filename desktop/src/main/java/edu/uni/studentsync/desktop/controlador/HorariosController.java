@@ -295,10 +295,18 @@ public class HorariosController {
         }
         if (delDia.size() > MAX_POR_DIA_EN_MES) {
             Label mas = new Label("+" + (delDia.size() - MAX_POR_DIA_EN_MES) + " más");
-            mas.getStyleClass().add("texto-suave");
+            mas.getStyleClass().add("enlace-mas"); // estilo de enlace con cursor de mano (estilos.css)
+            Tooltip.install(mas, new Tooltip("Ver todas las actividades del día"));
+            // abre la vista semanal de este día; se consume para que la celda no repita la acción
+            mas.setOnMouseClicked(e -> {
+                referencia = dia;
+                tgSemana.setSelected(true);
+                onCambiarVista();
+                e.consume();
+            });
             celda.getChildren().add(mas);
         }
-        // los clics sobre una actividad los consume pintar(); el resto de la celda abre su semana
+        // los clics sobre una actividad los consume pintar() y los del "+N más" su propio manejador; el resto de la celda abre su semana
         celda.setOnMouseClicked(e -> {
             if (e.getClickCount() == 1) {
                 referencia = dia;
