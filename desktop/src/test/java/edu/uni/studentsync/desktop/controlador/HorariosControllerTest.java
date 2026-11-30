@@ -5,6 +5,7 @@ import edu.uni.studentsync.modelo.Evento;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -81,5 +82,23 @@ class HorariosControllerTest {
         for (int i = 0; i < 3; i++) {
             assertEquals(3, HorariosController.carrilesDelCruce(i, tres, carrilesTres));
         }
+    }
+
+    @Test
+    void horaDeClicSeRedondeaAHoraOMediaHora() {
+        // ALTO_HORA = 44 px y la semana empieza a las 06:00 (media hora = 22 px)
+        assertEquals(LocalTime.of(6, 0), HorariosController.horaDeClic(0));
+        assertEquals(LocalTime.of(6, 0), HorariosController.horaDeClic(21.9));
+        assertEquals(LocalTime.of(6, 30), HorariosController.horaDeClic(22));
+        assertEquals(LocalTime.of(7, 0), HorariosController.horaDeClic(44));
+        assertEquals(LocalTime.of(8, 0), HorariosController.horaDeClic(100)); // 8:16 -> 08:00
+        assertEquals(LocalTime.of(14, 30), HorariosController.horaDeClic(8 * 44 + 30));
+    }
+
+    @Test
+    void horaDeClicNoSeSaleDelRangoVisible() {
+        assertEquals(LocalTime.of(6, 0), HorariosController.horaDeClic(-15));
+        assertEquals(LocalTime.of(23, 30), HorariosController.horaDeClic(18 * 44 - 1));
+        assertEquals(LocalTime.of(23, 30), HorariosController.horaDeClic(5000));
     }
 }

@@ -34,4 +34,11 @@ class ActividadFormControllerTest {
         assertThrows(IllegalArgumentException.class, () -> ActividadFormController.leerPeso("0"));
         assertThrows(IllegalArgumentException.class, () -> ActividadFormController.leerPeso("treinta"));
     }
+
+    @Test
+    void elFinPropuestoEsUnaHoraDespuesSinPasarDeLaMedianoche() {
+        assertEquals(LocalTime.of(9, 0), ActividadFormController.finPorDefecto(LocalTime.of(8, 0)));
+        assertEquals(LocalTime.of(9, 30), ActividadFormController.finPorDefecto(LocalTime.of(8, 30)));
+        assertEquals(LocalTime.of(23, 59), ActividadFormController.finPorDefecto(LocalTime.of(23, 30)));
+    }
 }
