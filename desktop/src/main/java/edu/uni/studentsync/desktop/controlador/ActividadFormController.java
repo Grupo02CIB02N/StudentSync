@@ -107,14 +107,19 @@ public class ActividadFormController {
         }
     }
 
-    /** Prepara el formulario para una actividad nueva en la fecha y hora de inicio indicadas. */
+    /** Prepara el formulario para una actividad nueva en la fecha y la hora de inicio indicadas (fin: una hora después). */
     public void preparar(LocalDate fecha, LocalTime horaInicio) {
         preparar(fecha);
         if (horaInicio != null) {
             txtInicio.setText(horaInicio.format(FORMATO_HORA));
-            LocalTime horaFin = horaInicio.getHour() >= 23 ? LocalTime.of(23, 59) : horaInicio.plusHours(1);
-            txtFin.setText(horaFin.format(FORMATO_HORA));
+            txtFin.setText(finPorDefecto(horaInicio).format(FORMATO_HORA));
         }
+    }
+
+    /** Hora de fin propuesta: una hora después del inicio, sin pasar de las 23:59 (la actividad es de un solo día). */
+    static LocalTime finPorDefecto(LocalTime inicio) {
+        LocalTime fin = inicio.plusHours(1);
+        return fin.isAfter(inicio) ? fin : LocalTime.of(23, 59);
     }
 
     /**
