@@ -37,8 +37,10 @@ desktop.ini
 *.vpp.bak_*
 *.vpp.lck
 
-# Documentación interna del equipo y borradores de sustentación (se entregan por el aula virtual)
-docs/
+# Documentación: se versiona docs/ (documento de sustentación E3 y diagramas E4, exigidos en el repositorio).
+# Solo se excluyen los borradores y los archivos temporales de Word.
+docs/sustentacion/
+~$*
 
 # Originales del logotipo: la aplicación usa sus copias en desktop/.../vista/img
 media/

@@ -3,7 +3,6 @@
 Condiciones técnicas fijadas por el docente del curso **Ingeniería de Software (CIB02) – UNI FIEE**.
 Son obligatorias: **no se cambian versiones, programas ni arquitectura** sin la aprobación del docente,
 porque incumplirlas afecta la evaluación. Toda contribución al repositorio debe respetarlas.
-Si trabajas con un asistente de IA, este documento tiene prioridad sobre sus sugerencias (ver [`AGENTS.md`](AGENTS.md)).
 
 ## 1. Tecnologías y versiones
 

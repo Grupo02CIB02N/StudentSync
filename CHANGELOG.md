@@ -3,9 +3,18 @@
 Formato: una sección por versión, con fecha y los apartados **Añadido**, **Cambiado** y **Corregido**.
 La versión `v1.0` corresponde a la entrega final (tag en `main`).
 
-## [Sin publicar] — Sprint 4 (en curso)
+## [1.0.0] — 2026-12-01 — Sprint 4 (entrega final)
 
 ### Añadido
+- App: **editar un movimiento** con doble clic en Finanzas y **filtros** por tipo y categoría (seb19, PR #7 y #8).
+- App: **editar una actividad con un solo clic** en las vistas semanal y mensual; el «+N más» del mes es clicable (Luis, PR #5 y #9).
+- App: **crear una actividad con doble clic** en un espacio vacío de la semana, con fecha y hora prellenadas (Juan y Luis, PR #12 y #14).
+- App: **editar tareas** con doble clic, opción «Ver completadas» y abrir Horarios desde «Próximos 7 días» del Resumen (Juan, PR #11).
+- App: **editar gastos fijos y deudas** con doble clic (Juan, PR #12).
+- Bot: comando **/semana** con la agenda de los próximos 7 días (Juan, PR #12).
+- App: barra lateral desplegable y botón de tema dinámico con icono de sol en modo oscuro (PR #3, GRU-6).
+- Despliegue: **`.jar` ejecutable** con `maven-shade-plugin` (Guía 11): `desktop/target/StudentSync.jar` y `bot/target/StudentSyncBot.jar`.
+- Entrega: backup `db-backup/StudentSync.bak` (E1), carpeta `docs/` versionada con la guía de diagramas UML y las fichas de casos de uso (E3, E4).
 - App: **identidad de marca**: logotipo de StudentSync (negro en tema claro, blanco en oscuro) y colores del logo (#00AEC4, #00E4EB) en toda la interfaz; la "S" del logo como icono de las ventanas.
 - App: **cruces de horario** (aporte de seb19, PR #1): las actividades que se superponen se dividen en dos carriles y se resaltan en rojo con aviso.
 - App: **interfaz moderna**: barra lateral con iconos y avatar, Login y Registro en dos paneles, tarjetas con indicadores, Resumen con gráfico de dona y tablas con insignias de color, montos con signo y barras de avance (Deudas y Presupuestos). Iconos SVG de JavaFX, sin librerías nuevas.
@@ -21,10 +30,12 @@ La versión `v1.0` corresponde a la entrega final (tag en `main`).
 - Bot: las fotos y notas de voz usan `gemini.modeloArchivos` (por defecto `gemini-2.5-flash`), con techo de 2048 tokens y la resolución del modelo; el texto sigue con `gemini-2.5-flash-lite`.
 
 ### Corregido
+- App: el saludo del Resumen muestra «Buenas noches» también de madrugada.
+- Integración: se unificó la creación por doble clic, implementada en paralelo en `main` y `develop`, en una sola versión con su prueba (`finPorDefecto`).
 - Bot: horas de inicio y fin invertidas (Gemini escribía los campos en orden alfabético: `hf` antes que `hi`). Se fija `propertyOrdering` y las horas se ordenan localmente.
 - Bot: un horario completo cortaba la respuesta JSON (`MalformedJsonException`); ahora se detecta `MAX_TOKENS` y se pide enviarlo por partes.
 
-## [Sin publicar] — Sprint 3
+## Sprint 3 (incluido en 1.0.0)
 
 ### Añadido
 - App: **Resumen** con balance, gráfico de gasto por categoría, próximos 7 días, tareas vencidas y presupuestos excedidos.
@@ -40,7 +51,7 @@ La versión `v1.0` corresponde a la entrega final (tag en `main`).
 ### Corregido
 - Bot: el `file_id` se codifica en la URL de descarga (revisión OWASP).
 
-## [Sin publicar] — Sprint 2
+## Sprint 2 (incluido en 1.0.0)
 
 ### Añadido
 - App: vista semanal de **Horarios** con bloques por categoría, formulario de actividad con repetición semanal y panel de **tareas** con check.
@@ -52,7 +63,7 @@ La versión `v1.0` corresponde a la entrega final (tag en `main`).
 - Bot: la IA recibe los nombres de las categorías del usuario.
 - Núcleo: `TareaDAO`, `RecurrenciaDAO`, actividades recurrentes en `ActividadDAO`, `MovimientoDAO.listarDelMes` y `eliminar`.
 
-## [Sin publicar] — Sprint 1
+## Sprint 1 (incluido en 1.0.0)
 
 ### Añadido
 - App: pantalla **Registro** con validaciones (enlace "Crear cuenta" en el Login) y barra lateral de navegación.

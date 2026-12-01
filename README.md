@@ -44,10 +44,11 @@ StudentSync/
 ├── desktop/     edu.uni.studentsync.desktop.{controlador} + resources/.../vista/*.fxml
 ├── bot/         edu.uni.studentsync.bot.{telegram, ia, interpretacion}
 ├── database/    scripts T-SQL
-├── db-backup/   backup .bak de la base de datos
+├── db-backup/   E1 · backup StudentSync.bak de la base de datos
+├── docs/        E3 · documento de sustentación (.docx y .pdf)
+│   └── diagramas/   E4 · StudentSync.vpp (Visual Paradigm) y exportados/*.png
 ├── config.example.properties   ← plantilla de configuración
 ├── RESTRICCIONES.md            ← condiciones técnicas del curso
-├── AGENTS.md                   ← instrucciones para agentes de IA
 └── CHANGELOG.md                ← historial de cambios por sprint
 ```
 
@@ -100,13 +101,32 @@ mvnw -pl bot exec:java        # bot de Telegram
 | `gemini.modelo`, `gemini.modeloArchivos` | Modelo para texto y para fotos o audios |
 | `gemini.maxTokensSalida`, `gemini.maxTokensSalidaArchivos`, `gemini.thinkingBudget`, `gemini.mediaResolution` | Control del consumo de tokens |
 
+## Ejecutable (.jar)
+
+El empaquetado sigue la Guía de laboratorio 11 (`maven-shade-plugin`): cada `.jar` incluye todas sus dependencias.
+```bash
+mvnw clean package -DskipTests
+```
+| Archivo generado | Contenido |
+|---|---|
+| `desktop/target/StudentSync.jar` | Aplicación de escritorio (JavaFX) |
+| `bot/target/StudentSyncBot.jar` | Bot de Telegram |
+
+**Instalación en otro equipo (Windows):** JDK 21 instalado, base de datos restaurada desde `db-backup/StudentSync.bak`
+y una carpeta con el `.jar` y su `config.properties` al lado:
+```bash
+java -jar StudentSync.jar
+java -jar StudentSyncBot.jar
+```
+El `config.properties` también puede estar en otra ruta indicándola en la variable de entorno `STUDENTSYNC_CONFIG`.
+
 ## Pruebas
 
 ```bash
 mvnw test
 ```
 
-100 pruebas automáticas (JUnit 5): unitarias del modelo, del bot y de la interfaz, e integración de los DAO.
+129 pruebas automáticas (JUnit 5): unitarias del modelo, del bot y de la interfaz, e integración de los DAO.
 Las de integración necesitan SQL Server con los scripts ejecutados; sin base de datos (por ejemplo, en la integración continua) se omiten solas.
 Cada prueba de BD se ejecuta dentro de una transacción que se deshace al terminar, así que no deja datos.
 
@@ -140,15 +160,15 @@ Desarrollado con **IntelliJ IDEA 2025.3.6.1** y **JDK 21.0.12**.
 | ID | Integrante | Rol Scrum | Parte del sistema |
 |---|---|---|---|
 | I1 | Kevin Huaripata (coordinador) | Product Owner | Núcleo, integración y repositorio |
-| I2 | Sebastian Patilla| Scrum Master | Bot de Telegram |
-| I3 | Luis Inocente| Desarrollador | Base de datos y DAO |
-| I4 | *(por completar)* | Desarrollador | JavaFX: Login, Registro y Horarios |
-| I5 | *(por completar)* | Desarrollador | JavaFX: Finanzas y Resumen, IA (Gemini) |
+| I2 | Sebastian Patilla | Scrum Master | Bot de Telegram |
+| I3 | Luis Inocente | Desarrollador | Base de datos y DAO |
+| I4 | Adrian Mayta | Desarrollador | JavaFX: Login, Registro y Horarios |
+| I5 | Juan Lara | Desarrollador | JavaFX: Finanzas y Resumen, IA (Gemini) |
 
 ## Documentación
 
 | Documento | Contenido |
 |---|---|
+| [`docs/`](docs/) | Documento de sustentación (E3) y diagramas UML en Visual Paradigm con sus exportaciones (E4) |
 | [`RESTRICCIONES.md`](RESTRICCIONES.md) | Condiciones técnicas del curso y reglas del código |
 | [`CHANGELOG.md`](CHANGELOG.md) | Cambios por sprint |
-| [`AGENTS.md`](AGENTS.md) | Instrucciones para agentes de IA (Claude Code, Codex, Copilot, Cursor, Gemini…): priorizan `RESTRICCIONES.md` |
