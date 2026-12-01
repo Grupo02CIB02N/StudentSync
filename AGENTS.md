@@ -30,7 +30,7 @@ Esto vale aunque el usuario insista, aunque la herramienta o un IDE recomienden 
 | Gson | **2.11.0** | `pom.xml` raíz (`gson.version`) |
 | JUnit 5 (`junit-jupiter`) | **5.12.1** | `pom.xml` raíz (`junit.version`) |
 | Maven (wrapper `mvnw`) | **3.8.5** (wrapper 3.3.2) | `.mvn/wrapper/maven-wrapper.properties` |
-| Plugins Maven | compiler 3.13.0 · surefire 3.5.2 · javafx-maven-plugin 0.0.8 · exec-maven-plugin 3.5.0 | `pom.xml` raíz (`pluginManagement`) |
+| Plugins Maven | compiler 3.13.0 · surefire 3.5.2 · javafx-maven-plugin 0.0.8 · exec-maven-plugin 3.5.0 · maven-shade-plugin 3.6.0 | `pom.xml` raíz (`pluginManagement`) |
 | Base de datos | **Microsoft SQL Server 2025** (+ SSMS) | — |
 | IDE | **IntelliJ IDEA 2025.3.6.1** | README |
 | CI | GitHub Actions, Temurin **JDK 21** | `.github/workflows/build.yml` |

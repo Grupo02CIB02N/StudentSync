@@ -28,6 +28,8 @@ Solo las declaradas en el `pom.xml` raíz, con sus versiones centralizadas allí
 | Gson | 2.11.0 | JSON del bot (Telegram y Gemini) |
 | JUnit 5 (`junit-jupiter`) | 5.12.1 | Pruebas |
 
+Plugin de empaquetado: `maven-shade-plugin` **3.6.0** (el de la Guía de laboratorio 11), para generar el `.jar` ejecutable.
+
 Agregar otra librería (Lombok, Spring, Apache Commons, etc.) requiere la aprobación del equipo y del docente.
 Los módulos declaran sus dependencias **sin versión**: la versión se cambia en un solo lugar, el `pom.xml` raíz.
 
@@ -76,5 +78,5 @@ Si falta cualquiera de ellos, el proyecto no se evalúa:
 |---|---|---|
 | E1 | Backup `.bak` nativo de SQL Server, restaurable sin errores | `db-backup/` |
 | E2 | Repositorio público con historial real y README con las secciones *Backup de la base de datos* y *Versión de IntelliJ IDEA* | GitHub |
-| E3 | Documento de sustentación (`.docx` y `.pdf`) con el índice de la plantilla | Aula virtual |
-| E4 | Diagramas UML en Visual Paradigm (`.vpp`) y su exportación | Aula virtual |
+| E3 | Documento de sustentación (`.docx` y `.pdf`) con el índice de la plantilla | Aula virtual + copia en `docs/` |
+| E4 | Diagramas UML en Visual Paradigm (`.vpp`) y su exportación en imagen | `docs/diagramas/` |

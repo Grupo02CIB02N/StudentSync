@@ -7,7 +7,7 @@
     <parent>
         <groupId>edu.uni</groupId>
         <artifactId>studentsync</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>1.0.0</version>
     </parent>
 
     <artifactId>studentsync-bot</artifactId>
@@ -25,7 +25,25 @@
     </dependencies>
 
     <build>
+        <finalName>StudentSyncBot</finalName>
         <plugins>
+            <plugin>
+                <!-- Empaquetado: mvnw clean package -DskipTests  →  bot/target/StudentSyncBot.jar -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <configuration>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>edu.uni.studentsync.bot.BotMain</mainClass>
+                                </transformer>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <!-- Ejecutar con: mvnw install -DskipTests y luego mvnw -pl bot exec:java -->
                 <groupId>org.codehaus.mojo</groupId>
