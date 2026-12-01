@@ -74,7 +74,7 @@ StudentSync/
    ```bash
    git clone https://github.com/Grupo02CIB02N/StudentSync.git
    ```
-2. **Base de datos:** en SSMS ejecute `database/01_ddl.sql` y luego `database/02_datos.sql`.
+2. **Base de datos:** en SSMS ejecute `database/01_ddl.sql`, `database/02_datos.sql` y `database/03_consultas.sql` (este último cierra las deudas ya pagadas). O restaure directamente `db-backup/StudentSync.bak`.
    Si su base es anterior al Sprint 4, ejecute además `database/05_color_actividad.sql` (se puede ejecutar más de una vez).
 3. **Configuración:** copie `config.example.properties` como `config.properties` y complete la clave de la base de datos,
    el token del bot (creado con @BotFather) y la API key de Gemini (Google AI Studio).

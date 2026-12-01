@@ -23,7 +23,7 @@ Solo las declaradas en el `pom.xml` raíz, con sus versiones centralizadas allí
 | Dependencia | Versión | Uso |
 |---|---|---|
 | JavaFX (`javafx-controls`, `javafx-fxml`) | 21.0.6 | Interfaz de escritorio |
-| `mssql-jdbc` | 12.6.2.jre11 | Conexión a SQL Server |
+| `mssql-jdbc` | 12.6.5.jre11 | Conexión a SQL Server |
 | Gson | 2.11.0 | JSON del bot (Telegram y Gemini) |
 | JUnit 5 (`junit-jupiter`) | 5.12.1 | Pruebas |
 
